@@ -1,5 +1,5 @@
 {
-  "_note": "Journal logos shown beside each paper on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published. \"shape\" is \"wide\" for a wordmark (shown as it is) or \"round\" for a compact emblem (shown on a disc).",
+  "_note": "Journal logos shown beside each paper on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published. \"shape\" is \"wide\" for a wordmark (shown as it is) or \"round\" for a compact emblem (shown on a disc). \"dark\": true puts a white wordmark on a dark plate.",
   "logos": {
     "PLOS Digit Health": {
       "file": "assets/logos/journals/plos.svg",
@@ -83,6 +83,29 @@
       "source": "https://commons.wikimedia.org/wiki/File:The_New_England_Journal_of_Medicine_logo.svg",
       "licence": "Public domain",
       "mark": "journal",
+      "shape": "wide"
+    },
+    "Neurosurgery": {
+      "file": "assets/logos/journals/neurosurgery.png",
+      "source": "https://journals.lww.com/neurosurgery/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal",
+      "shape": "wide",
+      "dark": true
+    },
+    "Oper Neurosurg": {
+      "file": "assets/logos/journals/operative-neurosurgery.png",
+      "source": "https://journals.lww.com/onsonline/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal",
+      "shape": "wide",
+      "dark": true
+    },
+    "J Neurosurg Pediatr": {
+      "file": "assets/logos/journals/jns.png",
+      "source": "https://thejns.org/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "publisher family (the JNS mark; the journal has no separate one)",
       "shape": "wide"
     }
   }
