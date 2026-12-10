@@ -1033,9 +1033,9 @@ body.homepage .hero-media img {
 .research-tile-4 { grid-column: 5 / span 3; grid-row: 2; }
 .research-tile-5 { grid-column: 8 / span 5; grid-row: 2; }
 
-/* As on scale.com's menu: nothing is faded at rest; pointing at one tile
-   lets the others fall back, and the pointer stays an arrow. (Only where
-   there is a pointer to hover with.) */
+/* The tiles rest a little faded and come to full strength under the
+   pointer, which stays an arrow. (Only where there is a pointer to hover
+   with: on touch screens they are always at full strength.) */
 .research-tile,
 .area-tile {
     cursor: default;
@@ -1047,9 +1047,9 @@ body.homepage .hero-media img {
 }
 
 @media (hover: hover) {
-    .research-tiles:has(.research-tile:hover) .research-tile:not(:hover),
-    .area-tiles:has(.area-tile:hover) .area-tile:not(:hover) {
-        opacity: 0.45;
+    .research-tile:not(:hover),
+    .area-tile:not(:hover) {
+        opacity: 0.78;
     }
 }
 
