@@ -128,6 +128,20 @@ customElements.define('site-footer', class extends HTMLElement {
 });
 
 /* =============================================================
+   Get the next page ready the moment a link is pointed at, so the
+   click lands on a page that is already there (browsers with
+   speculation rules; others simply load as usual).
+   ============================================================= */
+if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({
+    prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+  });
+  document.head.appendChild(rules);
+}
+
+/* =============================================================
    Mobile: open links that would open a new tab in the same tab
    instead. Delegated on the document, so it also covers links
    rendered asynchronously (people, publications).

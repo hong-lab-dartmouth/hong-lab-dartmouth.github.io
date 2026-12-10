@@ -75,7 +75,7 @@
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
-    lbImg.removeAttribute('src');
+    // The photo stays put while the viewer fades out; open() clears it next time.
     if (opener && opener.focus) opener.focus();
   }
 

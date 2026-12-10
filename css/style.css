@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap');
-@import url('https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap');
+/* Fonts are linked from each page's <head> (EB Garamond from Google Fonts,
+   Satoshi from Fontshare) so they start loading alongside this file. */
 
 /* =========================
    Base
@@ -19,6 +19,28 @@ html, body {
     margin: 0;
     padding: 0;
     min-height: 100%;
+}
+
+/* Moving between pages crossfades instead of flashing white (browsers
+   with cross-document view transitions); the header holds still. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.3s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.site-header {
+    view-transition-name: site-header;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
 }
 
 /* Custom-element wrappers are layout-transparent. */
@@ -167,10 +189,36 @@ a:hover {
    white type; once the image scrolls up past it, it turns solid white
    (components.js toggles .is-over-hero). Not while the phone menu is open. */
 .site-header.is-over-hero:not(.nav-open) {
-    background: linear-gradient(to bottom, rgba(10, 4, 20, 0.75), rgba(10, 4, 20, 0.45) 60%, rgba(10, 4, 20, 0)) border-box;
+    background: transparent;
     border-bottom-color: transparent;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    /* Kept to the image's own sides as it draws in (home.js sets --hero-inset). */
+    clip-path: inset(0 var(--hero-inset, 0px) -2rem);
+}
+
+/* At the very top a soft shade keeps the nav legible on the image. */
+.site-header.is-over-hero:not(.nav-open)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.5rem;
+    background: linear-gradient(to bottom, rgba(10, 4, 20, 0.7), rgba(10, 4, 20, 0.38) 55%, rgba(10, 4, 20, 0));
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+}
+
+/* Once the image starts to scroll beneath it, the bar turns to frosted
+   plum, so the nav never tangles with the lab name passing under it. */
+.site-header.is-over-hero.is-scrolled:not(.nav-open) {
+    background: rgba(18, 6, 36, 0.72);
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: saturate(150%) blur(0.875rem);
+    backdrop-filter: saturate(150%) blur(0.875rem);
+}
+
+.site-header.is-over-hero.is-scrolled:not(.nav-open)::before {
+    opacity: 0;
 }
 
 .site-header.is-over-hero:not(.nav-open) .main-nav a,
@@ -212,8 +260,8 @@ body.homepage .hero-media img {
     object-position: center 40%;    /* keep the bright fibre bundle centred on tall screens */
 }
 
-/* Over the full-screen image the nav reads a step larger and brighter. */
-body.homepage .site-header.is-over-hero .main-nav a {
+/* Over the full-screen image the nav reads brighter. */
+body.homepage .site-header.is-over-hero:not(.nav-open) .main-nav a {
     opacity: 1;
     text-shadow: 0 1px 0.5rem rgba(18, 6, 36, 0.55);
 }
@@ -241,16 +289,6 @@ body.homepage .hero-credit {
 
     body.homepage .hero-content {
         bottom: 4rem;
-    }
-
-    .hero-kicker {
-        font-size: 0.75rem;
-        letter-spacing: 0.12em;
-        line-height: 1.5;
-    }
-
-    .kicker-break {
-        display: block;          /* "at Dartmouth" on its own line, never clipped */
     }
 
     body.homepage .hero-affiliations img {
@@ -286,18 +324,19 @@ body.homepage .hero-media img {
 .main-nav ul {
     list-style: none;
     display: flex;
-    gap: 1.75rem;
+    gap: 2.125rem;
     margin: 0;
     padding: 0;
 }
 
 .main-nav a {
+    display: inline-block;
+    padding: 0.75rem 0;            /* a full-height target around the word */
     color: var(--text);
-    opacity: 0.85;
-    font-size: 0.9375rem;
+    opacity: 0.8;
+    font-size: 1rem;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     transition: opacity 0.2s ease;
 }
 
@@ -406,8 +445,9 @@ body.homepage .hero-media img {
     display: none;
     align-items: center;
     justify-content: center;
-    width: 2.125rem;
-    height: 2.125rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: -0.5rem;        /* the icon, not the tap area, meets the frame edge */
     padding: 0;
     background: transparent;
     border: none;
@@ -437,8 +477,9 @@ body.homepage .hero-media img {
 
 /* =========================
    Hero — the nerve micrograph full width across the top of the page,
-   with the lab name, tagline and partner logos in a translucent black
-   box aligned to the content column, and the image credit at lower right.
+   with the lab name, tagline and partner logos set straight on it at the
+   content column's left edge (a scrim darkens the image beneath them),
+   and the image credit at lower right.
 ========================= */
 
 .hero-stage {
@@ -449,13 +490,6 @@ body.homepage .hero-media img {
     position: relative;
     height: var(--hero-h);
     background: var(--hero-ink);
-}
-
-.lab-life-frame::before {
-    content: "";
-    position: absolute;
-    border: 1px solid var(--frame-line);
-    pointer-events: none;
 }
 
 .hero-media,
@@ -477,30 +511,31 @@ body.homepage .hero-media img {
     object-position: center 42%;     /* keep the bright fiber bundle in the shorter crop */
 }
 
-/* The lab name in a translucent black box. */
+/* The scrim: the image's own plum, deepening toward the foot and the
+   left, where the words sit. The upper right stays untouched. */
+.hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(18, 6, 36, 0.9) 0%, rgba(18, 6, 36, 0.66) 22%, rgba(18, 6, 36, 0.24) 46%, rgba(18, 6, 36, 0) 64%),
+        linear-gradient(to right, rgba(18, 6, 36, 0.55) 0%, rgba(18, 6, 36, 0.2) 38%, rgba(18, 6, 36, 0) 62%);
+    pointer-events: none;
+}
+
+/* The lab name, set on the image. */
 .hero-content {
     position: absolute;
     left: max(var(--gutter), calc((100% - var(--content-max)) / 2));
     bottom: clamp(2rem, 6svh, 4rem);
     z-index: 1;
-    padding: clamp(1.625rem, 3vw, 2.5rem) clamp(1.875rem, 3.6vw, 3.25rem) clamp(1.75rem, 3.2vw, 2.75rem);
-    background: rgba(8, 4, 14, 0.7);
-}
-
-.hero-kicker {
-    margin: 0 0 clamp(0.75rem, 1.4vw, 1.125rem);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.85);
 }
 
 .hero-heading {
     margin: 0;
     color: #ffffff;
-    font-size: clamp(3.5rem, 7.4vw, 6.5rem);
-    line-height: 1;
+    font-size: clamp(3.75rem, 8vw, 7rem);
+    line-height: 0.96;
     font-weight: 400;
 }
 
@@ -584,7 +619,6 @@ body.homepage .hero-media img {
         left: var(--gutter);
         right: var(--gutter);
         bottom: 1.25rem;
-        padding: 1.25rem 1.375rem 1.25rem;
     }
 
     .hero-affiliations {
@@ -606,170 +640,184 @@ body.homepage .hero-media img {
 }
 
 /* =========================
-   Research — "Research" (the overview) and five areas as one row on the
-   banner frame's line; below it the selected text, with life in the lab
-   beside it. A gray pill on the line marks the selection and glides to
-   whichever area is pointed at (or tapped). Every size is fluid, so the
-   row, text and photo all stay comfortably visible as the window
-   resizes; the photo also caps its height to the viewport.
+   Homepage sections — below the banner the page is a column of sections
+   on the shared frame: the lab in one statement beside life in the lab,
+   the research areas set out in full, the newest papers, and how to
+   join. Hairlines carry the structure; nothing is boxed.
 ========================= */
 
-.research {
-    --tab-gap: clamp(1rem, 2.3vw, 2.125rem);
-    position: relative;
+.home-section {
     width: min(var(--content-max), calc(100% - 2 * var(--gutter)));
-    margin: 3.5rem auto clamp(3rem, 5vw, 4rem);
+    margin: clamp(4rem, 8vw, 7rem) auto 0;
+}
+
+.home-section:last-of-type {
+    margin-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.section-heading {
+    margin: 0 0 clamp(1.25rem, 2.4vw, 2rem);
+    font-family: var(--font-serif);
+    font-size: clamp(1.875rem, 3vw, 2.5rem);
+    line-height: 1.1;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+
+/* A heading with its "see all" link on the same baseline. */
+.section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+}
+
+.section-link {
+    flex: none;
+    padding: 0.625rem 0;           /* taller target, same baseline */
+    margin: -0.625rem 0;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--accent-page);
+    white-space: nowrap;
+}
+
+.section-link span,
+.lab-life-more span,
+.button span {
+    display: inline-block;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.section-link:hover,
+.lab-life-more:hover {
+    opacity: 1;
+}
+
+.section-link:hover span,
+.lab-life-more:hover span,
+.button:hover span {
+    transform: translateX(0.25rem);
+}
+
+/* The statement, with life in the lab beside it. */
+.home-intro {
     display: grid;
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: clamp(2.25rem, 5vw, 4.5rem);
     align-items: start;
+    margin-top: clamp(3.5rem, 7vw, 6rem);
 }
 
-.research-main {
-    min-width: 0;
-}
-
-/* The row of areas. */
-.research-list {
-    position: relative;
-    display: flex;
-    gap: var(--tab-gap);
-    border-top: 1px solid var(--frame-line);
-}
-
-.research-tab {
-    position: relative;
-    flex: none;
-    white-space: nowrap;
-    padding: 1rem 0 0;
-    border: 0;
-    background: none;
-    text-align: left;
-    cursor: pointer;
+.home-statement {
+    margin: -0.2em 0 0;              /* cap height level with the photo's top edge */
     font-family: var(--font-serif);
-    font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+    font-size: clamp(1.5rem, 2.45vw, 2.0625rem);
     line-height: 1.3;
-    color: var(--muted);
-    transition: color 0.2s ease;
-}
-
-.research-tab:hover,
-.research-tab[aria-pressed="true"] {
     color: var(--text);
-}
-
-/* "Research" is the overview: same face, set apart by a short hairline
-   centred in the space after it. */
-.research-tab-overview {
-    padding-right: var(--tab-gap);
-}
-
-.research-tab-overview::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 0.3em;
-    width: 1px;
-    height: 0.9em;
-    background: var(--frame-line);
-}
-
-/* The pill: a short rounded capsule on the line, like a myelin sheath,
-   in the line's own color. home.js centres it over the selected label. */
-.research-marker {
-    position: absolute;
-    left: 0;
-    top: calc(0.5px - 0.15625rem);   /* centred on the 1px line */
-    width: 1.5rem;                /* fixed size; home.js centres it over the label */
-    height: 0.3125rem;
-    border-radius: 999px;
-    background: var(--frame-line);
-    will-change: transform;
-    transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.5, 1);
-    pointer-events: none;
-}
-
-/* The selected text, set open (no box). All texts share one grid cell,
-   so swapping never shifts what's below; they crossfade in place. */
-.research-detail {
-    display: grid;
-    margin-top: 1.625rem;
-    max-width: 40em;
-}
-
-.research-area {
-    grid-area: 1 / 1;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.22s ease, visibility 0s linear 0.22s;
-}
-
-.research-area.is-active {
-    opacity: 1;
-    visibility: visible;
-    transition: opacity 0.22s ease, visibility 0s;
-}
-
-.research-area h3 {
-    margin: 0 0 0.625rem;
-    font-family: var(--font-serif);
-    font-size: clamp(1.3125rem, 1.8vw, 1.5rem);
-    line-height: 1.2;
-    font-weight: 400;
-    color: var(--text);
-}
-
-.research-area p {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--text-soft);
-}
-
-/* The overview is the lead for the whole section: set as a serif
-   standfirst, with no heading (the "Research" label names it), so it
-   fills the space beside the photo and reads above the five areas. */
-/* Body paragraphs avoid a single word on the last line. */
-.research-area p {
     text-wrap: pretty;
 }
 
-.research-overview p {
-    font-family: var(--font-serif);
-    font-size: clamp(1.3125rem, 1.75vw, 1.5rem);
-    line-height: 1.5;
-    color: var(--text);
+/* Research: each area a row between hairlines, its name beside its
+   description, on the same two columns as "Join the lab" below. */
+.research-rows {
+    border-top: 1px solid var(--line);
 }
 
-/* Life in the lab: gallery photos crossfading, captioned, with a thin
-   frame set up-right behind the photo. */
+.research-row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
+    padding: clamp(1.5rem, 2.8vw, 2.375rem) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.research-row h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text);
+    text-wrap: balance;
+}
+
+.research-row p {
+    margin: 0;
+    max-width: 40em;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--text-soft);
+    text-wrap: pretty;
+}
+
+/* The newest papers, in the Publications page's own rows. */
+.home-pubs-list .pub-year {
+    margin-bottom: 0;
+}
+
+.home-pubs-list .pub-year-title {
+    position: static;
+}
+
+.home-pubs-list .pub-item:last-child {
+    border-bottom: 1px solid var(--line);
+}
+
+/* Join: heading and invitation on the research rows' two columns. */
+.home-join {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+}
+
+.home-join .section-heading {
+    margin-bottom: 0;
+}
+
+.home-join-body p {
+    margin: 0 0 1.625rem;
+    max-width: 30em;
+    font-family: var(--font-serif);
+    font-size: clamp(1.3125rem, 1.9vw, 1.625rem);
+    line-height: 1.4;
+    color: var(--text);
+    text-wrap: pretty;
+}
+
+/* The one solid button: ink, turning violet under the pointer. */
+.button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.5rem;
+    background: var(--text);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.25s ease;
+}
+
+.button:hover {
+    opacity: 1;
+    background: var(--accent-page);
+}
+
+/* Life in the lab: gallery photos crossfading, with a caption bar. */
 .lab-life {
     position: relative;
-    z-index: 1;
     margin: 0;
-}
-
-.research > .lab-life {
-    margin-top: 1.375rem;
 }
 
 .lab-life-frame {
     position: relative;
     aspect-ratio: 3 / 2;
+    overflow: hidden;
     background: #E7E3EA;
-}
-
-/* The photo always fills its column's width. */
-.research > .lab-life .lab-life-frame {
-    width: 100%;
-}
-
-.lab-life-frame::before {
-    content: "";
-    position: absolute;
-    inset: -1.375rem -1.375rem 1.375rem 1.375rem;
-    border: 1px solid var(--frame-line);
-    pointer-events: none;
 }
 
 .lab-life-slide {
@@ -817,10 +865,11 @@ body.homepage .hero-media img {
     justify-self: end;
 }
 
-/* 8px dots inside 24px tap targets. */
+/* 8px dots inside 24px-wide, 44px-tall tap targets. */
 .lab-life-dot {
     width: 1.5rem;
-    height: 1.5rem;
+    height: 2.75rem;
+    margin: -0.875rem 0;
     padding: 0;
     border: 0;
     background: none;
@@ -844,48 +893,39 @@ body.homepage .hero-media img {
 
 .lab-life-more {
     grid-area: more;
+    padding: 0.875rem 0;           /* taller target, same baseline */
+    margin: -0.875rem 0;
     color: var(--accent-page);
     font-weight: 500;
     white-space: nowrap;
 }
 
-/* Narrow screens: one column, the lab photos first (so they're seen on
-   landing), then the row of areas on its own line (it scrolls sideways
-   if it runs out of room) and the selected text. Same tap-to-select
-   behaviour as the hover on wide screens. */
+/* Narrow screens: one column. */
 @media (max-width: 860px) {
-    .research {
-        margin-top: 2.5rem;
+    .home-intro,
+    .research-row,
+    .home-join {
         grid-template-columns: 1fr;
-        gap: 2.5rem;
     }
 
-    .research > .lab-life {
-        order: -1;
-        margin-top: 0.875rem;
+    .home-intro {
+        gap: 2.25rem;
     }
 
-    .lab-life-frame::before {
-        inset: -0.875rem -0.875rem 0.875rem 0.875rem;
-        border-left: 1px solid var(--frame-line);
-    }
-
-    .research-list {
-        overflow-x: auto;
-        scrollbar-width: none;
-        padding-bottom: 2px;
-    }
-
-    .research-list::-webkit-scrollbar {
-        display: none;
+    .home-join .section-heading {
+        margin-bottom: 0.25rem;
     }
 
     /* Caption on its own line; dots and link beneath. */
     .lab-life-bar {
         grid-template-columns: auto 1fr;
         grid-template-areas: "cap cap" "dots more";
-        row-gap: 0.375rem;
+        row-gap: 0.625rem;
         align-items: center;
+    }
+
+    .lab-life-caption {
+        min-height: 0;
     }
 
     .lab-life-dots {
@@ -896,20 +936,31 @@ body.homepage .hero-media img {
     .lab-life-more {
         justify-self: end;
     }
+}
 
-    .research {
-        --tab-gap: clamp(0.5rem, 2.5vw, 1.375rem);
+/* As each block scrolls into view it rises a little and settles: tied
+   to the scroll position itself, so it tracks the finger or the wheel
+   exactly. Browsers without scroll-driven animation simply show the
+   page; nothing is ever hidden waiting on a script. */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(1.75rem); }
+    to   { opacity: 1; transform: none; }
+}
+
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .home-statement,
+        .home-intro .lab-life,
+        .home-section > .section-heading,
+        .section-head,
+        .research-row,
+        .home-pubs-list .pub-item,
+        .home-join-body {
+            animation: rise-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% cover 24%;
+        }
     }
-
-    .research-tab {
-        font-size: clamp(0.9062rem, 3.9vw, 1.125rem);
-    }
-
-    /* Taps don't hover-flicker, so the text can take its own height. */
-    .research-area:not(.is-active) {
-        display: none;
-    }
-
 }
 
 /* =========================
@@ -936,10 +987,11 @@ body.homepage .hero-media img {
 }
 
 /* Two-column timeline: quiet year label on the left, hairline-divided
-   borderless entries on the right. */
+   borderless entries on the right, their rules running to the frame's
+   right edge with the paper's links set against it. */
 .pub-year {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 46em);
+    grid-template-columns: 4rem minmax(0, 1fr);
     gap: 0 2rem;
     margin-bottom: 2.75rem;
 }
@@ -961,8 +1013,24 @@ body.homepage .hero-media img {
 }
 
 .pub-item {
+    display: grid;
+    grid-template-columns: minmax(0, 46em) auto;
+    justify-content: space-between;
+    column-gap: 2.5rem;
     padding: 1.5rem 0 1.625rem;
     border-top: 1px solid var(--line);
+}
+
+.pub-item > * {
+    grid-column: 1;
+}
+
+.pub-item > .pub-links {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    justify-content: flex-end;
+    margin-top: 0;
 }
 
 .pub-title {
@@ -1053,6 +1121,15 @@ body.homepage .hero-media img {
         margin-bottom: 0.5rem;
         font-size: 1.5rem;
     }
+
+    .pub-item {
+        display: block;
+    }
+
+    .pub-item > .pub-links {
+        justify-content: flex-start;
+        margin-top: 0.75rem;
+    }
 }
 
 /* =========================
@@ -1087,16 +1164,14 @@ body.homepage .hero-media img {
 .scholar-link {
     display: inline-flex;
     align-items: center;
-    min-height: 2rem;
-    padding: 0 0.875rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
     border-radius: 0;
     border: 1px solid var(--line);
     font-family: var(--font-sans);
-    font-size: 0.6875rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--text-soft);
     background: transparent;
     transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
@@ -1105,7 +1180,7 @@ body.homepage .hero-media img {
     opacity: 1;
     background: var(--accent-page);
     border-color: var(--accent-page);
-    color: var(--text);
+    color: #ffffff;
 }
 
 .people-grid {
@@ -1146,11 +1221,17 @@ body.homepage .hero-media img {
 
 .person-photo {
     position: relative;
+    display: block;
+    width: 100%;
     overflow: hidden;
+    padding: 0;
+    border: 0;
     border-radius: 0;
     aspect-ratio: 3 / 4;
     background: #E7E3EA;
     margin-bottom: 1.25rem;
+    font: inherit;
+    color: inherit;
 }
 
 .person-photo img {
@@ -1158,6 +1239,12 @@ body.homepage .hero-media img {
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: opacity 0.5s ease;
+}
+
+/* A photo still arriving stays clear, then eases in (people.js). */
+.person-photo img.is-loading {
+    opacity: 0;
 }
 
 .person-photo::after {
@@ -1174,7 +1261,8 @@ body.homepage .hero-media img {
     cursor: pointer;
 }
 
-.person-card:hover .person-photo.is-clickable::after {
+.person-card:hover .person-photo.is-clickable::after,
+.person-photo.is-clickable:focus-visible::after {
     border-color: var(--accent-page);
 }
 
@@ -1186,14 +1274,29 @@ body.homepage .hero-media img {
     position: fixed;
     inset: 0;
     z-index: 3000;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 2rem;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .bio-modal.open {
-    display: flex;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.25s ease, visibility 0s;
+}
+
+/* The card settles up into place as it appears. */
+.bio-modal .bio-modal-card {
+    transform: translateY(0.875rem);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.bio-modal.open .bio-modal-card {
+    transform: none;
 }
 
 .bio-modal-overlay {
@@ -1220,14 +1323,22 @@ body.homepage .hero-media img {
 
 .bio-modal-close {
     position: absolute;
-    top: 0.875rem;
-    right: 1.125rem;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
     border: none;
     background: transparent;
     font-size: 2.125rem;
     line-height: 1;
     cursor: pointer;
     color: var(--text);
+    transition: color 0.2s ease;
+}
+
+.bio-modal-close:hover {
+    color: var(--accent-page);
 }
 
 .bio-modal-image {
@@ -1247,9 +1358,7 @@ body.homepage .hero-media img {
 
 .bio-modal-content .bio-modal-title {
     margin: 0 0 1.375rem 0;
-    font-size: 0.8125rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 0.9375rem;
     font-weight: 500;
     color: var(--accent-page);
 }
@@ -1468,13 +1577,12 @@ body.homepage .hero-media img {
 }
 
 
-/* Column headings */
+/* Column headings: quiet, in the panel's own tint. */
 .footer-col h4 {
-    margin: 0 0 1.375rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--accent-bright);
+    margin: 0 0 1.25rem;
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.5);
     font-weight: 500;
 }
 
@@ -1619,9 +1727,8 @@ body.homepage .hero-media img {
 
     .main-nav a {
         display: block;
-        padding: 0.9375rem var(--gutter);
-        font-size: 0.875rem;
-        letter-spacing: 0.08em;
+        padding: 0.875rem var(--gutter);
+        font-size: 1.0625rem;
     }
 
     .main-nav a[aria-current="page"] {
@@ -1638,17 +1745,9 @@ body.homepage .hero-media img {
     margin: 0 auto clamp(1.75rem, 3.5vw, 2.5rem);
 }
 
-.page-eyebrow {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--accent-page);
-}
-
 .page-heading {
     margin: 0;
+    text-wrap: balance;
     font-family: var(--font-serif);
     font-size: clamp(2.25rem, 4.2vw, 3.375rem);
     line-height: 1.04;
@@ -1783,16 +1882,21 @@ body.homepage .hero-media img {
 }
 
 .gallery-room {
-    --room-ink: #CFE7E4;             /* labels, the lit line: pale teal on plum */
+    --room-ink: #CFE7E4;             /* the lit line and hover: pale teal on plum */
     --room-text: rgba(255, 255, 255, 0.66);
     --room-line: rgba(255, 255, 255, 0.16);
     background: var(--hero-ink);
     color: #ffffff;
-    padding: 3.5rem var(--gutter) 5rem;
+    padding: clamp(1.75rem, 4.5vw, 3.5rem) var(--gutter) 5rem;
+}
+
+/* The room's contents sit on the page frame, like every other page. */
+.gallery-inner {
+    max-width: var(--content-max);
+    margin: 0 auto;
     container-type: inline-size;     /* the mosaic sizes itself from this width */
 }
 
-.gallery-room .page-eyebrow { color: var(--room-ink); }
 .gallery-room .page-heading { color: #ffffff; }
 .gallery-room .page-desc { color: var(--room-text); }
 
@@ -1804,32 +1908,33 @@ body.homepage .hero-media img {
                 var(--accent-wash) var(--footer-rise));
 }
 
-/* The view switch: two words, the chosen one underlined in teal. */
+/* The view switch: two words, the chosen one underlined in teal. Each
+   is a full-height tap target; the rule sits just under the word. */
 .view-switch {
     display: flex;
-    gap: 1.25rem;
-    margin-top: 1.25rem;
+    gap: 1.5rem;
 }
 
 .view-switch button {
-    padding: 0 0 0.25rem;
+    min-height: 2.75rem;
+    padding: 0;
     border: 0;
-    border-bottom: 1px solid transparent;
     background: none;
     font: inherit;
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: 1rem;
+    font-weight: 500;
     color: var(--room-text);
     cursor: pointer;
-    transition: color 0.25s ease, border-color 0.25s ease;
+    text-decoration: underline 1px transparent;
+    text-underline-offset: 0.5rem;
+    transition: color 0.25s ease, text-decoration-color 0.25s ease;
 }
 
 .view-switch button:hover { color: #ffffff; }
 
 .view-switch button[aria-pressed="true"] {
     color: #ffffff;
-    border-bottom-color: var(--room-ink);
+    text-decoration-color: var(--room-ink);
     cursor: default;
 }
 
@@ -1877,14 +1982,6 @@ body.homepage .hero-media img {
     opacity: 0.55;
 }
 
-.gallery-label {
-    display: block;
-    font-size: 0.75rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--room-ink);
-}
-
 .gallery-caption {
     display: block;
     font-family: var(--font-serif);
@@ -1905,78 +2002,43 @@ body.homepage .hero-media img {
 }
 
 /* ---- Mosaic (default) ----
-   Column widths follow from one row height r so each photo keeps its
-   shape: the lead spans three rows at 4:3, the stack beside it is three
-   4:3 tiles, each portrait spans two rows at 3:4, and the title takes
-   the cell above the last. (Only the Pumpkin Derby pumpkin, in the cell
-   above its portrait, is trimmed a little to fit.) Width =
-   8.3333r + 7.1667g, so r comes from the room's inner width, and never
-   taller than the first screen: the smaller of the width-led and
-   height-led row sizes wins, centred when height does. */
+   Under the title, on the page frame. Column widths follow from one row
+   height r so every photo keeps its shape with no crop: the lead spans
+   four rows at 4:3, the stack beside it is four 4:3 tiles, and the two
+   portraits each span two rows at 3:4. Width = 8.1667r + 6.75g, so r
+   comes from the frame's width. */
 .gallery-stream {
     --g: 1.25rem;
-    --rows: 3;
-    --w-coef: 8.3333;
-    --g-coef: 7.1667;
-    --span: 100cqw;
-    --r: min(calc((var(--span) - var(--g-coef) * var(--g)) / var(--w-coef)),
-             calc((100svh - var(--header-h) - 8.5rem - (var(--rows) - 1) * var(--g)) / var(--rows)));
+    --r: calc((100cqw - 6.75 * var(--g)) / 8.1667);
     display: grid;
-    justify-content: center;
     grid-template-columns:
-        calc(4 * var(--r) + 2.6667 * var(--g))
+        calc(5.3333 * var(--r) + 4 * var(--g))
         calc(1.3333 * var(--r))
-        calc(1.5 * var(--r) + 0.75 * var(--g))
         calc(1.5 * var(--r) + 0.75 * var(--g));
-    grid-template-rows: repeat(3, var(--r));
+    grid-template-rows: auto repeat(4, var(--r));
     grid-template-areas:
-        "lead second pumpkin26 title"
-        "lead dinner derby26   conf"
-        "lead derby  derby26   conf";
+        "title title     title"
+        "lead  second    conf"
+        "lead  dinner    conf"
+        "lead  derby     derby26"
+        "lead  pumpkin26 derby26";
     gap: var(--g);
 }
 
-/* Very wide, short windows: height, not width, limits the mosaic, so
-   two rows use the screen far better, with the title in a column of
-   its own. Width = 9.9333r + 7.8333g. */
-@media (min-aspect-ratio: 13 / 4) and (min-width: 901px) {
-    .gallery-stream {
-        --rows: 2;
-        --w-coef: 9.9333;
-        --g-coef: 7.8333;
-        grid-template-columns:
-            calc(2.6667 * var(--r) + 1.3333 * var(--g))
-            calc(1.3333 * var(--r))
-            calc(1.3333 * var(--r))
-            calc(1.5 * var(--r) + 0.75 * var(--g))
-            calc(1.5 * var(--r) + 0.75 * var(--g))
-            calc(1.6 * var(--r));
-        grid-template-rows: repeat(2, var(--r));
-        grid-template-areas:
-            "lead second derby     derby26 conf title"
-            "lead dinner pumpkin26 derby26 conf title";
-    }
-
-    .gallery-title {
-        align-self: start;
-    }
-}
-
+/* The title, with the view switch at the frame's right edge. */
 .gallery-title {
     grid-area: title;
-    align-self: end;
-    padding: 0 0.5rem 0.5rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-bottom: clamp(0.5rem, 1.6vw, 1.25rem);
 }
 
-.gallery-title .page-heading { font-size: clamp(2rem, 2.9cqw, 3.25rem); }
-
-/* The description is dropped when the title's cell (one row, r tall) is
-   too short for it: the max-height is zero below 10.5rem and ample above. */
 .gallery-title .page-desc {
-    margin-top: 0.5rem;
+    margin-top: 0.875rem;
     line-height: 1.45;
-    max-height: clamp(0px, calc((var(--r) - 10.5rem) * 999), 12rem);
-    overflow: hidden;
 }
 
 .tl-year { display: none; }
@@ -2030,6 +2092,12 @@ body.homepage .hero-media img {
     transform: translateY(-0.375rem);
 }
 
+/* In the small tiles there is room for the title only. */
+.tile-dinner .gallery-meta,
+.tile-derby .gallery-meta {
+    display: none;
+}
+
 /* Narrow screens: a single column, each photo at its shape with its
    caption beneath, the title first. */
 @media (max-width: 900px) {
@@ -2038,11 +2106,12 @@ body.homepage .hero-media img {
     }
 
     .gallery-title {
-        padding: 0 0 2rem;
+        margin-bottom: 1.75rem;
     }
 
-    .gallery-title .page-desc {
-        max-height: none;
+    .tile-dinner .gallery-meta,
+    .tile-derby .gallery-meta {
+        display: block;
     }
 
     .gallery-item {
@@ -2100,11 +2169,6 @@ body.homepage .hero-media img {
    side, its date and title facing them, alternating. gallery.js sets
    --tl-start (where the line begins, under the title) and --tl-progress
    (how much of it is lit). */
-:root[data-gallery-view="timeline"] .gallery-inner {
-    max-width: var(--content-max);
-    margin: 0 auto;
-}
-
 :root[data-gallery-view="timeline"] .gallery-stream {
     --tl-start: 0px;
     --tl-progress: 0px;
@@ -2134,15 +2198,12 @@ body.homepage .hero-media img {
 }
 
 :root[data-gallery-view="timeline"] .gallery-title {
-    padding: 0 0 4.5rem;
+    margin-bottom: 4rem;
 }
 
-:root[data-gallery-view="timeline"] .gallery-title .page-heading {
-    font-size: clamp(2.25rem, 4.2vw, 3.375rem);
-}
-
-:root[data-gallery-view="timeline"] .gallery-title .page-desc {
-    max-height: none;
+:root[data-gallery-view="timeline"] .tile-dinner .gallery-meta,
+:root[data-gallery-view="timeline"] .tile-derby .gallery-meta {
+    display: block;
 }
 
 /* Year markers sit on the line, masking it. */
@@ -2283,7 +2344,7 @@ body.homepage .hero-media img {
 
     :root[data-gallery-view="timeline"] .gallery-title {
         margin-left: -1.75rem;
-        padding-bottom: 2.5rem;
+        margin-bottom: 2.5rem;
     }
 
     :root[data-gallery-view="timeline"] .tl-year {
@@ -2315,6 +2376,7 @@ body.homepage .hero-media img {
     :root[data-gallery-view="timeline"] .gallery-item figcaption,
     :root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) figcaption {
         order: -1;
+        align-self: stretch;
         text-align: left;
         align-items: flex-start;
     }
@@ -2351,17 +2413,32 @@ body.homepage .hero-media img {
     position: fixed;
     inset: 0;
     z-index: 5000;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 4rem 5.5rem 2rem;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(8, 3, 16, 0.94);
     backdrop-filter: blur(0.25rem);
     -webkit-backdrop-filter: blur(0.25rem);
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .lightbox.open {
-    display: flex;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.25s ease, visibility 0s;
+}
+
+/* The photo settles up into place as the viewer opens. */
+.lightbox .lightbox-stage {
+    transform: scale(0.985);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.lightbox.open .lightbox-stage {
+    transform: none;
 }
 
 .lightbox-stage {
@@ -2398,7 +2475,6 @@ body.homepage .hero-media img {
     gap: 1.25rem;
     color: rgba(255, 255, 255, 0.88);
     font-size: 0.9375rem;
-    letter-spacing: 0.04em;
     text-align: center;
 }
 
