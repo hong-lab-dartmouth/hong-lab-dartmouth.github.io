@@ -1,65 +1,89 @@
 {
-  "_note": "Journal logos shown in the round badges on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published.",
+  "_note": "Journal logos shown beside each paper on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published. \"shape\" is \"wide\" for a wordmark (shown as it is) or \"round\" for a compact emblem (shown on a disc).",
   "logos": {
     "PLOS Digit Health": {
       "file": "assets/logos/journals/plos.svg",
       "source": "https://commons.wikimedia.org/wiki/File:PLOS_logo_2012_(semi-crop).svg",
       "licence": "CC BY 3.0",
-      "mark": "publisher family"
+      "mark": "publisher family",
+      "shape": "wide"
     },
     "Proc SPIE Int Soc Opt Eng": {
       "file": "assets/logos/journals/spie.svg",
       "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
       "licence": "Public domain",
-      "mark": "publisher family"
+      "mark": "publisher family",
+      "shape": "wide"
     },
     "J Biomed Opt": {
       "file": "assets/logos/journals/spie.svg",
       "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
       "licence": "Public domain",
-      "mark": "publisher family"
+      "mark": "publisher family",
+      "shape": "wide"
     },
     "IEEE Trans Biomed Eng": {
       "file": "assets/logos/journals/ieee.svg",
       "source": "https://commons.wikimedia.org/wiki/File:IEEE_logo.svg",
       "licence": "Public domain",
-      "mark": "publisher family"
+      "mark": "publisher family",
+      "shape": "wide"
     },
     "J Neurosurg": {
       "file": "assets/logos/journals/jns.png",
       "source": "https://thejns.org/",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "journal"
+      "mark": "journal",
+      "shape": "wide"
     },
     "J Neurosurg Case Lessons": {
       "file": "assets/logos/journals/jns-case-lessons.png",
       "source": "https://thejns.org/caselessons",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "journal"
+      "mark": "journal",
+      "shape": "wide"
     },
     "eNeuro": {
       "file": "assets/logos/journals/eneuro.png",
       "source": "https://www.eneuro.org/",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "journal"
+      "mark": "journal",
+      "shape": "wide"
     },
     "Front Neuroanat": {
       "file": "assets/logos/journals/frontiers.png",
       "source": "https://www.frontiersin.org/journals/neuroanatomy",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "publisher family"
+      "mark": "publisher family",
+      "shape": "round"
     },
     "Res Sq": {
       "file": "assets/logos/journals/research-square.svg",
       "source": "https://www.researchsquare.com/",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "journal"
+      "mark": "journal",
+      "shape": "wide"
     },
     "Surg Neurol Int": {
       "file": "assets/logos/journals/sni.png",
       "source": "https://surgicalneurologyint.com/",
       "licence": "From the journal's own site; trademark of its owner",
-      "mark": "journal (the square emblem from its wordmark)"
+      "mark": "journal (the square emblem from its wordmark)",
+      "shape": "round"
+    },
+    "Nat Neurosci": {
+      "file": "assets/logos/journals/nature-neuroscience.svg",
+      "source": "https://www.nature.com/neuro/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal",
+      "shape": "wide"
+    },
+    "N Engl J Med": {
+      "file": "assets/logos/journals/nejm.png",
+      "source": "https://commons.wikimedia.org/wiki/File:The_New_England_Journal_of_Medicine_logo.svg",
+      "licence": "Public domain",
+      "mark": "journal",
+      "shape": "wide"
     }
   }
 }

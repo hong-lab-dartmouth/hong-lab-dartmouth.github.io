@@ -148,7 +148,7 @@ main {
 }
 
 h1, h2, h3, h4, h5, h6,
-.main-nav a {
+.main-nav .nav-top {
     font-family: var(--font-sans);
     letter-spacing: 0.02em;
 }
@@ -285,22 +285,18 @@ a:hover {
     opacity: 0;
 }
 
-.site-header.is-over-hero:not(.nav-open) .main-nav a,
+.site-header.is-over-hero:not(.nav-open) .main-nav .nav-top,
 .site-header.is-over-hero:not(.nav-open) .nav-toggle,
 .site-header.is-over-hero:not(.nav-open) .home-link {
     color: #ffffff;
 }
 
-.site-header.is-over-hero:not(.nav-open) .main-nav a:hover,
-.site-header.is-over-hero:not(.nav-open) .main-nav a:focus-visible {
-    background: rgba(255, 255, 255, 0.18);
-}
 
 .site-header.is-over-hero:not(.nav-open) .header-affiliations img {
     filter: brightness(0) invert(1);
 }
 
-.main-nav a,
+.main-nav .nav-top,
 .nav-toggle,
 .header-affiliations img {
     transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
@@ -322,7 +318,7 @@ body.homepage .hero-media img {
 }
 
 /* Over the full-screen image the nav keeps a soft shadow for legibility. */
-body.homepage .site-header.is-over-hero:not(.nav-open) .main-nav a {
+body.homepage .site-header.is-over-hero:not(.nav-open) .main-nav .nav-top {
     text-shadow: 0 1px 0.5rem rgba(18, 6, 36, 0.55);
 }
 
@@ -377,7 +373,7 @@ body.homepage .hero-media img {
     justify-content: space-between;
 }
 
-.main-nav ul {
+.main-nav > ul {
     list-style: none;
     display: flex;
     gap: 0.375rem;
@@ -385,29 +381,169 @@ body.homepage .hero-media img {
     padding: 0;
 }
 
-/* The menu: quiet words; the one being pointed at lights up (a soft
-   block behind it, the word at full strength), and the current page's
-   word sits at full strength. The pointer stays an arrow. */
-.main-nav a {
+/* The menu follows scale.com's. At rest every word sits at full
+   strength. Pointing at one (wide screens with a mouse) rolls a frosted
+   sheet down from the bar with that section's links and a picture,
+   while the other words fall back to 30%. Moving along the bar keeps
+   the one sheet open: it changes height to fit as its contents swap.
+   The pointer stays an arrow over the bar. components.js drives it. */
+.main-nav .nav-top {
     display: inline-block;
     padding: 0.5rem 0.875rem;
-    border-radius: 0.5rem;
-    color: var(--muted);
+    color: var(--text);
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0;
     cursor: default;
 }
 
-.main-nav a:hover,
-.main-nav a:focus-visible {
+.main-nav .nav-top:hover {
     opacity: 1;
-    background: rgba(30, 20, 40, 0.07);
+}
+
+.site-header.menu-open .main-nav > ul > li:not(.is-active) > .nav-top {
+    opacity: 0.3;
+}
+
+/* The sheet: one frosted white surface behind the bar and the open
+   panel. Its height is set to fit the panel and eases there. */
+.nav-sheet {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: calc(var(--header-h) + 1px);
+    background: rgba(255, 255, 255, 0.92);
+    -webkit-backdrop-filter: blur(1rem);
+    backdrop-filter: blur(1rem);
+    box-shadow: 0 1.125rem 3.75rem -1.25rem rgba(30, 20, 40, 0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.site-header.menu-open .nav-sheet {
+    opacity: 1;
+}
+
+/* While it is open the bar's own ground steps aside (the sheet is the
+   ground), and over the homepage image the words turn dark. These have
+   to outrank the homepage's over-the-image rules, hence the weight. */
+.site-header.site-header.site-header.menu-open {
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    clip-path: none;
+}
+
+.site-header.site-header.site-header.menu-open::before {
+    opacity: 0;
+}
+
+.site-header.menu-open .main-nav .nav-top,
+.site-header.menu-open .home-link,
+.site-header.menu-open .nav-toggle {
+    color: var(--text) !important;
+    text-shadow: none !important;
+}
+
+.site-header.menu-open .header-affiliations img {
+    filter: none !important;
+}
+
+/* A panel: its section's links in groups on the left, a picture on the
+   right, on the page frame. Only the active one shows; it fades in a
+   beat after the sheet starts to move. */
+.nav-panel {
+    position: absolute;
+    top: calc(var(--header-h) + 1px);
+    left: 0;
+    right: 0;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.375rem);
+    pointer-events: none;
+    transition: opacity 0.12s cubic-bezier(0.4, 0, 1, 1),
+                transform 0.2s cubic-bezier(0.4, 0, 1, 1),
+                visibility 0s linear 0.12s;
+}
+
+.main-nav > ul > li.is-active > .nav-panel {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity 0.28s cubic-bezier(0, 0, 0.2, 1) 0.07s,
+                transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.07s,
+                visibility 0s;
+}
+
+.nav-panel-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3rem;
+    align-items: start;
+    box-sizing: border-box;
+    max-width: calc(var(--content-max) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 1.5rem var(--gutter) 2.5rem;
+}
+
+.nav-panel-links {
+    display: flex;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.nav-group-title {
+    margin: 0 0 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.nav-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-group a {
+    display: block;
+    padding: 0.3125rem 0;
+    font-size: 1.0938rem;
+    line-height: 1.35;
     color: var(--text);
 }
 
-.main-nav a[aria-current="page"] {
-    color: var(--text);
+/* In the sheet too, pointing at a link lets the others fall back. */
+.nav-group a:hover {
+    opacity: 1;
+}
+
+.nav-panel-links:has(a:hover) a:not(:hover) {
+    opacity: 0.4;
+}
+
+.nav-panel-image {
+    display: block;
+    width: clamp(20rem, 34vw, 27.5rem);
+    aspect-ratio: 2.2;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: #E7E3EA;
+}
+
+.nav-panel-image:hover {
+    opacity: 1;
+}
+
+.nav-panel-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 /* Left side of the header: on inner pages the "Hong Lab" wordmark (a
@@ -1573,7 +1709,35 @@ body.homepage .hero-media img {
     text-wrap: balance;
 }
 
-/* A journal with a logo on file shows it on a white disc instead. */
+/* The mark's slot is one width for every row, so the links line up
+   whether the mark is a round badge or a wordmark. */
+.pub-badge {
+    margin-inline: 1.125rem;
+}
+
+/* A journal's wordmark is shown as it is (not forced into the circle),
+   on a white plate the width of the slot. */
+.pub-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 7.75rem;
+    height: 3.5rem;
+    box-sizing: border-box;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(30, 20, 40, 0.1);
+}
+
+.pub-logo img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* A journal with a compact emblem on file shows it on a white disc. */
 .pub-badge.has-logo {
     padding: 0.5625rem;
     background: #ffffff;
@@ -1740,7 +1904,8 @@ body.homepage .hero-media img {
         margin-top: 0.375rem;
     }
 
-    .pub-badge {
+    .pub-badge,
+    .pub-logo {
         display: none;               /* the journal is already in the line above */
     }
 
@@ -2808,48 +2973,52 @@ body.homepage .hero-media img {
                     visibility 0s;
     }
 
-    .main-nav ul {
+    .main-nav > ul {
         flex-direction: column;
         gap: 0;
         padding: 0.375rem 0 0.625rem;
     }
 
-    .main-nav li {
+    .main-nav > ul > li {
         opacity: 0;
         transform: translateY(-0.375rem);
         transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
                     transform 0.3s cubic-bezier(0, 0, 0.2, 1);
     }
 
-    .site-header.nav-open .main-nav li {
+    .site-header.nav-open .main-nav > ul > li {
         opacity: 1;
         transform: none;
     }
 
-    .site-header.nav-open .main-nav li:nth-child(1) { transition-delay: 0.04s; }
-    .site-header.nav-open .main-nav li:nth-child(2) { transition-delay: 0.07s; }
-    .site-header.nav-open .main-nav li:nth-child(3) { transition-delay: 0.10s; }
-    .site-header.nav-open .main-nav li:nth-child(4) { transition-delay: 0.13s; }
-    .site-header.nav-open .main-nav li:nth-child(5) { transition-delay: 0.16s; }
-    .site-header.nav-open .main-nav li:nth-child(n + 6) { transition-delay: 0.19s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(1) { transition-delay: 0.04s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(2) { transition-delay: 0.07s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(3) { transition-delay: 0.10s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(4) { transition-delay: 0.13s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(5) { transition-delay: 0.16s; }
+    .site-header.nav-open .main-nav > ul > li:nth-child(n + 6) { transition-delay: 0.19s; }
 
-    .main-nav a {
+    .main-nav .nav-top {
         display: block;
         padding: 0.875rem var(--gutter);
         font-size: 1.0625rem;
     }
 
-    .main-nav ul {
+    .main-nav > ul {
         margin: 0;
     }
 
-    .main-nav a {
-        border-radius: 0;
+    .main-nav .nav-top {
         color: var(--text);
     }
 
+    .nav-panel,
+    .nav-sheet {
+        display: none;
+    }
+
     /* Here the current page is marked in the brand violet. */
-    .main-nav a[aria-current="page"] {
+    .main-nav .nav-top[aria-current="page"] {
         color: var(--accent-page);
     }
 }
@@ -3765,6 +3934,13 @@ summary, summary::before, select, input,
     transition-duration: 0.3s !important;
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
     transition-delay: 0s !important;
+}
+
+/* The bar's words fall back and return as scale.com's do (0.2s, easing out). */
+.main-nav .nav-top,
+.nav-group a {
+    transition-duration: 0.2s !important;
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
 }
 
 /* A portrait that arrives late still eases in. */

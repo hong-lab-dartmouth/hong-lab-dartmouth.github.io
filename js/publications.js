@@ -10,9 +10,10 @@
    - a search across titles, authors, journals and years,
    - a "Jump to year" menu that glides down the page to that year,
    - beside each paper, its links (the publisher, PubMed, and the free
-     full text in PubMed Central if there is one) and a round badge: the
-     journal's logo if data/journal-logos.json has one, otherwise its
-     standard abbreviation, typeset. */
+     full text in PubMed Central if there is one) and the journal's mark:
+     its logo if data/journal-logos.json has one (a wordmark as it is, a
+     compact emblem on a disc), otherwise its standard abbreviation
+     typeset in a round badge. */
 
 const PI = 'Hong J';
 
@@ -41,7 +42,9 @@ function badge(pub, journal, logos) {
   const text = pub.abbr || journal;
   const logo = logos[text];
   if (logo && logo.file) {
-    return `<span class="pub-badge has-logo" aria-hidden="true"><img src="/${logo.file}" alt="" loading="lazy" decoding="async"></span>`;
+    // A compact emblem sits on a white disc; a wordmark is shown as it is, on a white plate.
+    const cls = logo.shape === 'wide' ? 'pub-logo' : 'pub-badge has-logo';
+    return `<span class="${cls}" aria-hidden="true"><img src="/${logo.file}" alt="" loading="lazy" decoding="async"></span>`;
   }
   const words = text.split(/\s+/);
   const longest = Math.max(...words.map((w) => w.length));
@@ -232,6 +235,14 @@ async function loadPublications() {
       else target.scrollIntoView();
     });
   }
+
+  // Arrived with a year in the address (e.g. /publications/#y2025, from the menu): go to it.
+  const wanted = /^#y\d{4}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+  if (wanted) wanted.scrollIntoView();
+  window.addEventListener('hashchange', () => {
+    const target = /^#y\d{4}$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (target && window.glideTo) window.glideTo(target);
+  });
 
   filters.forEach((button) => {
     button.addEventListener('click', () => {

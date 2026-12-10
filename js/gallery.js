@@ -151,6 +151,10 @@
 
   setView(root.getAttribute('data-gallery-view') === 'timeline' ? 'timeline' : 'mosaic', false);
   buttons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view, true)));
+  // A link to #timeline or #mosaic while already on the page switches the view.
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#timeline' || location.hash === '#mosaic') setView(location.hash.slice(1), true);
+  });
 })();
 
 /* The timeline: the line starts under the title and fills to the
