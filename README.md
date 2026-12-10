@@ -38,7 +38,7 @@ Most updates do not require touching HTML. The content files are:
 
 1. Export each photo as a JPEG no wider or taller than 1600px and drop it into `assets/img/gallery/`. Save a small copy under the same name in `assets/img/gallery/sm/` (960px wide for a landscape photo, 760px wide for a portrait): the mosaic's tiles and the homepage slideshow load that one, and list both in the image's `srcset` as the existing photos do.
 2. In [`gallery/index.html`](gallery/index.html), add a `<figure class="gallery-item tl-entry">` for the event under its year, newest first. An event's photos all go in its `.gallery-media`; the caption is a title (`.gallery-caption`) and one line of detail (`.gallery-meta`). `data-caption` is what the homepage slideshow says.
-3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`) of even rows, so that no photo is much larger than the rest: currently three landscape photos across the top and, below, two landscapes between two portraits. Every photo sits in a named area, so a new photo needs a new area in `grid-template-areas` (usually a new row) and a class that puts it there. The Timeline view and phones need nothing extra (give an event with two photos the class `gallery-pair` so they sit side by side on phones).
+3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`) of even rows, so that no photo is much larger than the rest: currently three landscape photos across the top and, below, two landscapes between two portraits. Every photo sits in a named area, so a new photo needs a new area in `grid-template-areas` (usually a new row) and a class that puts it there. The Timeline view and phones need nothing extra: events hang from a line down the middle as small cards, alternating sides, so several are in view at once. Give an event with two photos the class `gallery-pair` so its card is wide enough to show both side by side, and a photo that is taller than wide the class `tile-portrait`.
 
 The homepage slideshow picks up every gallery photo on its own.
 
@@ -105,7 +105,7 @@ Do not write an address as a `mailto:` link or as `name@domain` in a page: addre
 
 ### Edit the navigation, header, or footer
 
-These are shared across every page as web components in [`js/components.js`](js/components.js). The `NAV` list at the top holds the menu: each item has its label and page, and the groups of links shown in the sheet that rolls down when the item is pointed at (wide screens with a mouse). Edit it once and the header, the sheet, the phone menu and the footer all follow.
+These are shared across every page as web components in [`js/components.js`](js/components.js). The `NAV` list at the top holds the menu: each item has its label and page, and the groups of links shown in the sheet that rolls down when the item is pointed at (wide screens with a mouse). An item without `groups` is a plain link with no sheet: Gallery is one, since Mosaic and Timeline are two views of the same page, switched on the page itself. Edit it once and the header, the sheet, the phone menu and the footer all follow.
 
 ## Project structure
 
