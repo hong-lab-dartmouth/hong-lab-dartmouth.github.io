@@ -1,6 +1,9 @@
-/* Publications: render papers grouped by year from data/publications.json.
-   On the Publications page that is every paper; a container with
-   data-limit="3" (the homepage) gets only the newest three. */
+/* Publications: render papers from data/publications.json.
+   On the Publications page that is every paper, grouped by year. A
+   container with data-limit="4" gets only the newest four, and with
+   data-view="pages" (the homepage) shows each as a page: the top of the
+   paper's first page if the entry has an "image", otherwise a plain
+   sheet with the journal's name. */
 
 async function loadPublications() {
   const res = await fetch('/data/publications.json', { cache: 'no-store' });
@@ -10,16 +13,41 @@ async function loadPublications() {
   const container = document.getElementById('publications-section');
   let remaining = Number(container.dataset.limit) || Infinity;
 
-  // "45 papers, 2012 to 2026", counted from the data.
+  // "51 papers and 1 preprint, 2012 to 2026", counted from the data.
   const summary = document.getElementById('pub-summary');
   if (summary && data.years.length) {
-    const count = data.years.reduce((n, g) => n + g.items.length, 0);
+    const all = data.years.flatMap((g) => g.items);
+    const preprints = all.filter((p) => p.preprint).length;
     const years = data.years.map((g) => Number(g.year)).filter(Boolean);
-    summary.textContent = `${count} peer-reviewed papers, ${Math.min(...years)}\u2013${Math.max(...years)}`;
+    summary.textContent = `${all.length - preprints} papers`
+      + (preprints ? ` and ${preprints} preprint${preprints > 1 ? 's' : ''}` : '')
+      + `, ${Math.min(...years)}\u2013${Math.max(...years)}`;
   }
 
   // Bold the lab PI in author lists (academic convention).
   const emphasize = (authors) => authors.replace(/(Hong J)\b/g, '<strong>$1</strong>');
+
+  if (container.dataset.view === 'pages') {
+    data.years.forEach((group) => {
+      group.items.slice(0, Math.max(0, remaining)).forEach((pub) => {
+        remaining -= 1;
+        const journal = pub.venue.replace(/,\s*\d.*$/, '');
+        const primary = pub.links && pub.links[0] ? pub.links[0].url : null;
+        const card = document.createElement(primary ? 'a' : 'div');
+        card.className = 'paper-card';
+        if (primary) { card.href = primary; card.target = '_blank'; card.rel = 'noopener noreferrer'; }
+        const page = pub.image
+          ? `<img src="/${pub.image}" alt="" width="600" height="720" loading="lazy" decoding="async">`
+          : `<div class="paper-page-plain"><span class="paper-page-journal">${journal}</span><span class="paper-page-issue">${group.year}</span></div>`;
+        card.innerHTML = `
+          <div class="paper-page">${page}</div>
+          <p class="paper-venue">${journal}, ${group.year}${pub.preprint ? ' (preprint)' : ''}</p>
+          <h3 class="paper-title">${pub.title}</h3>`;
+        container.appendChild(card);
+      });
+    });
+    return;
+  }
 
   data.years.forEach((group) => {
     if (remaining <= 0) return;
@@ -42,7 +70,7 @@ async function loadPublications() {
       article.innerHTML = `
         <h3 class="pub-title">${title}</h3>
         <p class="pub-authors">${emphasize(pub.authors)}</p>
-        <p class="pub-venue">${pub.venue}<span class="pub-item-year">, ${group.year}</span></p>`;
+        <p class="pub-venue">${pub.venue}<span class="pub-item-year">, ${group.year}</span>${pub.preprint ? '<span class="pub-tag">Preprint</span>' : ''}</p>`;
 
       if (pub.links && pub.links.length > 0) {
         const links = document.createElement('div');

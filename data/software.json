@@ -1,0 +1,40 @@
+{
+  "github": "https://github.com/hong-lab-dartmouth",
+  "tools": [
+    {
+      "name": "VirtualPNN",
+      "tagline": "Virtual perineuronal net staining from routine H&E slides of human brain",
+      "description": [
+        "VirtualPNN is an unpaired image-translation model that generates aggrecan-like perineuronal net (PNN) staining from hematoxylin and eosin (H&E)-stained sections of human brain. It builds on AI-FFPE, a variant of Contrastive Unpaired Translation, and adds a VGG16 perceptual loss and an anti-vessel loss.",
+        "The repository holds the code, the trained weights of every model compared in the paper, and a supervised per-cell reference classifier. The weights are for virtual-staining research, not for PNN detection or quantification."
+      ],
+      "facts": [
+        "Python and PyTorch",
+        "Code: BSD 3-Clause",
+        "Weights: CC BY 4.0"
+      ],
+      "links": [
+        {
+          "label": "View on GitHub",
+          "url": "https://github.com/hong-lab-dartmouth/VirtualPNN"
+        },
+        {
+          "label": "Trained weights",
+          "url": "https://github.com/hong-lab-dartmouth/VirtualPNN/releases/tag/v1.0"
+        },
+        {
+          "label": "Documentation",
+          "url": "https://github.com/hong-lab-dartmouth/VirtualPNN/tree/main/docs"
+        }
+      ],
+      "quickstart": [
+        "git clone https://github.com/hong-lab-dartmouth/VirtualPNN.git",
+        "cd VirtualPNN",
+        "conda env create -f environment.yml && conda activate virtualpnn",
+        "./fetch_weights.sh",
+        "python infer.py --input my_images/ --output predictions/"
+      ],
+      "citation": "Natarajan V, Shukla T, Palisoul S, Sadanandappa M, Lin C-C, Zanazzi G, Hong J, Hassanpour S. Inferring perineuronal nets from H&E-stained human brain: same-section evaluation of unpaired virtual staining and a supervised classifier. Acta Neuropathologica Communications (in revision)."
+    }
+  ]
+}

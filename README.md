@@ -6,15 +6,20 @@ It is a static site — plain HTML, CSS, and vanilla JavaScript served by GitHub
 
 ## Editing content
 
-Most updates do not require touching HTML. The two content files are:
+Most updates do not require touching HTML. The content files are:
 
 - **People** → [`data/people.json`](data/people.json) — lab members, alumni, and collaborators
-- **Publications** → [`data/publications.json`](data/publications.json) — papers grouped by year
+- **Publications** → [`data/publications.json`](data/publications.json) — papers grouped by year, synced from the PI's NCBI bibliography (see below)
+- **Software** → [`data/software.json`](data/software.json) — the lab's code and models
 
 ### Add a lab member
 
-1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB. On the People page it shows as a round portrait cropped toward the top of the photo (where the face usually is); the bio pop-up shows the whole photo.
-2. Add a small copy for the grid: the same photo about 400px wide, saved as `assets/img/people/sm/First Last.jpg` (always `.jpg`). If it is missing the grid falls back to the full photo, so this step only saves loading time.
+1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB, with the face large and clear (a head-and-shoulders photo works best).
+2. Add two cropped copies, both always `.jpg`:
+   - `assets/img/people/sm/First Last.jpg`: 400×500px (4:5), cropped head-and-shoulders with the face in the middle, a little above centre. This is the portrait on the People page and in the bio pop-up.
+   - `assets/img/people/xs/First Last.jpg`: 96×96px, a square around the face. This is the small round face on the homepage.
+
+   If the `sm` copy is missing the page falls back to the full photo (cropped toward the top); if the `xs` copy is missing that face is simply left out of the homepage row.
 3. Add an entry to the right section's `people` array in `data/people.json`:
 
    ```json
@@ -27,19 +32,29 @@ Most updates do not require touching HTML. The two content files are:
    }
    ```
 
-   `scholar`, `linkedin`, and `description` are all optional. Clicking a portrait opens a bio modal showing whatever is present. Two more optional fields: `"role"` (shown under the name when it differs from the section, e.g. `"MD-PhD Student"`) and `"focus"` (a CSS `object-position` such as `"50% 35%"`, if the round crop misses the face).
+   `scholar`, `linkedin`, and `description` are all optional. Clicking a portrait opens a bio modal showing whatever is present. Two more optional fields: `"role"` (shown under the name when it differs from the section, e.g. `"MD-PhD Student"`) and `"focus"` (a CSS `object-position` such as `"50% 35%"`, only used for a photo that has no `sm` copy yet).
 
 ### Add photos to the gallery
 
 1. Export each photo as a JPEG no wider or taller than 1600px and drop it into `assets/img/gallery/`. Save a small copy under the same name in `assets/img/gallery/sm/` (960px wide for a landscape photo, 760px wide for a portrait): the mosaic's tiles and the homepage slideshow load that one, and list both in the image's `srcset` as the existing photos do.
 2. In [`gallery/index.html`](gallery/index.html), add a `<figure class="gallery-item tl-entry">` for the event under its year, newest first. An event's photos all go in its `.gallery-media`; the caption is a title (`.gallery-caption`) and one line of detail (`.gallery-meta`). `data-caption` is what the homepage slideshow says.
-3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`): every photo sits in a named area sized to its shape (4:3 or 3:4), so a new photo needs a new area in `grid-template-areas` and a class that puts it there. The Timeline view and phones need nothing extra (give an event with two photos the class `gallery-pair` so they sit side by side on phones).
+3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`) of even rows, so that no photo is much larger than the rest: currently three landscape photos across the top and, below, two landscapes between two portraits. Every photo sits in a named area, so a new photo needs a new area in `grid-template-areas` (usually a new row) and a class that puts it there. The Timeline view and phones need nothing extra (give an event with two photos the class `gallery-pair` so they sit side by side on phones).
 
 The homepage slideshow picks up every gallery photo on its own.
 
-### Add a publication
+### Publications
 
-Add an item under the matching year's `items` array in `data/publications.json`:
+**The list is synced from NCBI.** [`scripts/sync_publications.py`](scripts/sync_publications.py) reads Dr. Hong's public [NCBI bibliography](https://www.ncbi.nlm.nih.gov/myncbi/1X7m-hqDefn5Fm/bibliography/public/) and adds any paper that is not yet in `data/publications.json`. So the way to add a paper is to add it to the NCBI bibliography, then run `python3 scripts/sync_publications.py` from the repository's folder and commit the result.
+
+What the sync does and does not do:
+
+- It only adds. Entries already in the file are never rewritten or removed, so hand edits are safe.
+- A paper that is still ahead of print is added with `"pending": true` and filled in once it has a volume and pages.
+- A preprint is added with `"preprint": true` and labelled as one on the page. When the published paper appears under the same title or DOI, it replaces the preprint entry.
+- To keep something in the NCBI bibliography off the site, delete its entry and add its PubMed ID to a top-level `"ignore_pmids": ["12345678"]` list in `data/publications.json`.
+- If NCBI changes its page or blocks the request, the script stops without changing anything.
+
+To add something by hand (for example a paper that is not in PubMed), add an item under the matching year's `items` array:
 
 ```json
 {
@@ -52,6 +67,30 @@ Add an item under the matching year's `items` array in `data/publications.json`:
 
 "Hong J" is bolded automatically in the author list.
 
+**First pages on the homepage.** The homepage shows the five newest papers as pages. An entry with an `"image"` shows that picture; one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY and similar); the ones there now are all CC BY.
+
+### Add software
+
+Add an object to the `tools` array in `data/software.json`:
+
+```json
+{
+  "name": "ToolName",
+  "tagline": "One line on what it does",
+  "description": ["A paragraph on what it is.", "A paragraph on what is in the repository and what it is for."],
+  "facts": ["Python and PyTorch", "Code: MIT"],
+  "links": [{ "label": "View on GitHub", "url": "https://github.com/hong-lab-dartmouth/..." }],
+  "quickstart": ["git clone ...", "python run.py"],
+  "citation": "Authors. Title. Journal, year."
+}
+```
+
+Everything but `name` is optional. The first link is drawn as the main button; `quickstart` is the list of commands shown in the dark panel, with a copy button.
+
+### Edit the research areas on the homepage
+
+The five tiles are in [`index.html`](index.html) (`.research-tile`): each has a small drawing (inline SVG), the area's name, and one line about it; the full description that opens underneath is the matching `.research-area`. To replace a drawing with a real image from the lab, put an `<img>` in place of the tile's `<svg>` inside `.research-art`.
+
 ### Edit the navigation, header, or footer
 
 These are shared across every page as web components in [`js/components.js`](js/components.js) — edit the `NAV` array or the footer markup once and it updates everywhere.
@@ -60,22 +99,27 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero; then statement, research areas, join, photos, newest papers)
+├── index.html          # Home (hero; then who we are, research areas, newest papers)
 ├── 404.html            # Shown for any address that does not exist
 ├── people/             # /people/
 ├── publications/       # /publications/
+├── software/           # /software/
 ├── gallery/            # /gallery/
 ├── contact/            # /contact/  (Leaflet/OpenStreetMap map)
 ├── css/style.css       # All styles
 ├── js/
 │   ├── components.js   # Shared <site-header> / <site-footer> + nav
-│   ├── home.js         # Homepage: hero scroll effect, photo slideshow
+│   ├── home.js         # Homepage: research tiles, team faces, hero scroll effect, photo slideshow
 │   ├── people.js       # Renders the team grid + bio modal
-│   ├── publications.js # Renders the bibliography (and the homepage's newest three)
+│   ├── publications.js # Renders the bibliography (and the homepage's newest papers)
+│   ├── software.js     # Renders the software page
 │   └── gallery.js      # Gallery/Timeline views, photo viewer
 ├── data/
 │   ├── people.json
-│   └── publications.json
+│   ├── publications.json
+│   └── software.json
+├── scripts/
+│   └── sync_publications.py   # Adds new papers from the NCBI bibliography
 ├── assets/             # Images, logos, favicon, and the serif font (assets/fonts/)
 ├── CNAME               # Custom domain (honglab.bio)
 ├── robots.txt

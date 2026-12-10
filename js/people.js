@@ -1,9 +1,9 @@
 /* People page, from data/people.json: the PI set out in full, then each
-   role as its own section of round portraits (PhD -> Medical ->
-   Undergraduate), then collaborators and alumni. A sidebar index lists
-   the sections and marks the one in view. A portrait with a bio behind
-   it is a button that opens the bio modal; the modal takes focus and
-   gives it back. */
+   role as its own section of portrait cards (PhD -> Medical ->
+   Undergraduate), then collaborators and alumni, with jump links to the
+   sections beside the title. A portrait with a bio behind it is a
+   button that opens the bio modal; the modal takes focus and gives it
+   back. */
 
 const SECTION_ORDER = ['phd students', 'medical students', 'undergraduate students'];
 
@@ -14,8 +14,9 @@ async function loadPeoplePage() {
   if (!res.ok) throw new Error(`Could not load people.json (${res.status})`);
   const data = await res.json();
 
-  // Portraits in the grid use small copies (assets/img/people/sm/<name>.jpg); the
-  // bio modal shows the full photo. A person without a small copy falls back to it.
+  // Portraits use small copies cropped 4:5 around the face
+  // (assets/img/people/sm/<name>.jpg), in the grid and in the bio modal.
+  // A person without one yet falls back to the full photo.
   const small = (src) => src.replace(/\/people\/([^/]+)\.\w+$/, '/people/sm/$1.jpg');
   const withFallback = (img, full) => {
     img.addEventListener('error', () => { if (img.getAttribute('src') !== full) img.src = full; }, { once: true });
@@ -45,7 +46,8 @@ async function loadPeoplePage() {
 
   function openModal(person, from) {
     opener = from || document.activeElement;       // (Safari and Firefox do not focus a clicked button)
-    mImage.src = person.image;
+    mImage.src = small(person.image);
+    mImage.onerror = () => { mImage.onerror = null; mImage.src = person.image; };
     mImage.alt = person.alt || person.name;
     mName.textContent = person.name;
 
@@ -89,13 +91,13 @@ async function loadPeoplePage() {
     }
   });
 
-  /* ---- Sections, each listed in the sidebar index ---- */
+  /* ---- Sections, each with a jump link beside the page title ---- */
   const groups = [];
-  const addGroup = (id, title) => {
+  const addGroup = (id, title, count) => {
     const el = document.createElement('section');
     el.className = 'people-group';
     el.id = id;
-    el.innerHTML = `<h2 class="people-group-title">${title}</h2>`;
+    el.innerHTML = `<h2 class="people-group-title">${title}${count ? ` <span class="people-count" aria-label="${count} people">${count}</span>` : ''}</h2>`;
     peopleSection.appendChild(el);
     groups.push({ id, title, el });
     return el;
@@ -118,22 +120,23 @@ async function loadPeoplePage() {
   /* ---- The PI, with the bio in full ---- */
   if (data.labDirector) {
     const pi = data.labDirector;
-    const el = addGroup('principal-investigator', pi.title || 'Principal Investigator');
-    const card = document.createElement('div');
+    const card = document.createElement('section');
     card.className = 'pi-card';
+    card.id = 'principal-investigator';
     card.innerHTML = `
       <div class="person-photo person-photo-lg">
-        <img src="${small(pi.image)}" alt="${pi.alt || pi.name}" width="336" height="336" decoding="async">
+        <img src="${small(pi.image)}" alt="${pi.alt || pi.name}" width="480" height="600" decoding="async" fetchpriority="high">
       </div>
       <div class="pi-body">
-        <h3>${pi.name}</h3>
+        <h2>${pi.name}</h2>
+        <p class="pi-role">${pi.title || 'Principal Investigator'}</p>
         ${pi.description ? `<p class="pi-bio">${pi.description}</p>` : ''}
       </div>`;
     if (pi.scholar) {
       card.querySelector('.pi-body').appendChild(externalLink(pi.scholar.url, pi.scholar.label || 'Google Scholar'));
     }
     settle(card, pi);
-    el.appendChild(card);
+    peopleSection.appendChild(card);
   }
 
   /* ---- One section per role ---- */
@@ -144,7 +147,7 @@ async function loadPeoplePage() {
     .filter((s) => !isAlumni(s))
     .sort((a, b) => SECTION_ORDER.indexOf(a.title.toLowerCase()) - SECTION_ORDER.indexOf(b.title.toLowerCase()))
     .forEach((section) => {
-      const el = addGroup(slug(section.title), section.title);
+      const el = addGroup(slug(section.title), section.title, section.people.length);
       const grid = document.createElement('div');
       grid.className = 'people-grid';
 
@@ -157,10 +160,10 @@ async function loadPeoplePage() {
         // With a bio behind it the portrait is a real button (keyboard and screen reader reachable).
         const photo = clickable
           ? `<button class="person-photo is-clickable" type="button" aria-label="About ${person.name}">
-               <img src="${small(person.image)}" alt="" width="240" height="240" loading="lazy" decoding="async">
+               <img src="${small(person.image)}" alt="" width="480" height="600" loading="lazy" decoding="async">
              </button>`
           : `<div class="person-photo">
-               <img src="${small(person.image)}" alt="${person.alt || person.name}" width="240" height="240" loading="lazy" decoding="async">
+               <img src="${small(person.image)}" alt="${person.alt || person.name}" width="480" height="600" loading="lazy" decoding="async">
              </div>`;
         card.innerHTML = `
           ${photo}
@@ -212,39 +215,16 @@ async function loadPeoplePage() {
     el.appendChild(wrap);
   }
 
-  /* ---- Sidebar index: one link per section, the one in view marked ---- */
+  /* ---- Jump links: one per section ---- */
   if (index) {
-    const links = groups.map((g) => {
+    groups.forEach((g) => {
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = `#${g.id}`;
       a.textContent = g.title;
       li.appendChild(a);
       index.appendChild(li);
-      return a;
     });
-
-    let ticking = false;
-    let chosen = -1;      // a section just picked from the index stays marked until the reader scrolls
-    // Where a section lands when its index link is followed (its scroll margin), plus a little.
-    const line = (parseFloat(getComputedStyle(groups[0].el).scrollMarginTop) || 96) + 8;
-    const mark = () => {
-      ticking = false;
-      // The last section whose top has reached that line.
-      let current = 0;
-      groups.forEach((g, i) => { if (g.el.getBoundingClientRect().top <= line) current = i; });
-      // At the very bottom, the last section is the one in view.
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) current = groups.length - 1;
-      // The last sections cannot scroll up to the line, so a picked one is taken at its word.
-      if (chosen >= 0) current = chosen;
-      links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    };
-    links.forEach((a, i) => a.addEventListener('click', () => { chosen = i; mark(); }));
-    ['wheel', 'touchmove', 'keydown'].forEach((type) =>
-      window.addEventListener(type, () => { chosen = -1; }, { passive: true }));
-    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
-    window.addEventListener('resize', mark);
-    mark();
   }
 
   // Arrived with a section in the address (e.g. /people/#alumni): go to it now that it exists.

@@ -14,6 +14,7 @@ const NAV = [
   ['Research',     '/#research-start'],
   ['People',       '/people/'],
   ['Publications', '/publications/'],
+  ['Software',     '/software/'],
   ['Gallery',      '/gallery/'],
   ['Contact',      '/contact/'],
 ];
