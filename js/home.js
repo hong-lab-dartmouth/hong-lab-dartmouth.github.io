@@ -1,48 +1,4 @@
 /* =========================
-   Research tiles
-   Choosing a tile opens that area's description under the row (and
-   closes it again); one is open at a time. The row's height eases open
-   in CSS; a description is only hidden once it has finished closing.
-========================= */
-
-document.addEventListener('DOMContentLoaded', () => {
-    const tiles = Array.from(document.querySelectorAll('.research-tile'));
-    const detail = document.querySelector('.research-detail');
-    if (!tiles.length || !detail) return;
-
-    const panelOf = (tile) => document.getElementById(tile.getAttribute('aria-controls'));
-    let closing = 0;
-
-    function close() {
-        tiles.forEach((t) => t.setAttribute('aria-expanded', 'false'));
-        detail.classList.remove('is-open');
-        clearTimeout(closing);
-        closing = setTimeout(() => tiles.forEach((t) => { panelOf(t).hidden = true; }), 460);
-    }
-
-    function open(tile) {
-        clearTimeout(closing);
-        tiles.forEach((t) => {
-            t.setAttribute('aria-expanded', String(t === tile));
-            panelOf(t).hidden = t !== tile;
-        });
-        detail.classList.add('is-open');
-        // Bring the text into view if it opened below the window's edge.
-        setTimeout(() => {
-            const r = detail.getBoundingClientRect();
-            if (r.bottom > window.innerHeight) detail.scrollIntoView({ block: 'end', behavior: 'smooth' });
-        }, 470);
-    }
-
-    tiles.forEach((tile) => {
-        tile.addEventListener('click', () => {
-            if (tile.getAttribute('aria-expanded') === 'true') close();
-            else open(tile);
-        });
-    });
-});
-
-/* =========================
    The lab's faces
    Small portraits from data/people.json beside "Meet the team": the PI,
    then everyone in the order of the People page. CSS shows as many as

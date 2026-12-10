@@ -87,9 +87,9 @@ Add an object to the `tools` array in `data/software.json`:
 
 Everything but `name` is optional. The first link is drawn as the main button; `quickstart` is the list of commands shown in the dark panel, with a copy button.
 
-### Edit the research areas on the homepage
+### Edit the research areas
 
-The five tiles are in [`index.html`](index.html) (`.research-tile`): each has a small drawing (inline SVG), the area's name, and one line about it; the full description that opens underneath is the matching `.research-area`. To replace a drawing with a real image from the lab, put an `<img>` in place of the tile's `<svg>` inside `.research-art`.
+The full descriptions are on the Research page, [`research/index.html`](research/index.html): one `<section class="research-area">` per area, with its name and text. The homepage shows the same five in one row ([`index.html`](index.html), `.research-link`): the name, one line about it, and a link to that area's `id` on the Research page. Keep the two in step when an area is added or renamed.
 
 ### Edit the navigation, header, or footer
 
@@ -99,8 +99,9 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero; then who we are, research areas, newest papers)
+├── index.html          # Home (hero; then who we are, a row of research areas, newest papers)
 ├── 404.html            # Shown for any address that does not exist
+├── research/           # /research/
 ├── people/             # /people/
 ├── publications/       # /publications/
 ├── software/           # /software/
@@ -109,7 +110,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 ├── css/style.css       # All styles
 ├── js/
 │   ├── components.js   # Shared <site-header> / <site-footer> + nav
-│   ├── home.js         # Homepage: research tiles, team faces, hero scroll effect, photo slideshow
+│   ├── home.js         # Homepage: team faces, hero scroll effect, photo slideshow
 │   ├── people.js       # Renders the team grid + bio modal
 │   ├── publications.js # Renders the bibliography (and the homepage's newest papers)
 │   ├── software.js     # Renders the software page
