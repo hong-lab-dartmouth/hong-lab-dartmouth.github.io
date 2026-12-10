@@ -57,7 +57,6 @@ const NAV = [
     ] }] },
   { label: 'Contact', href: '/contact/',
     groups: [{ links: [
-      ['Email Dr. Hong', 'mailto:Jennifer.Hong@Dartmouth.edu'],
       ['Find the lab', '/contact/'],
       ['Join the lab', '/contact/#join'],
     ] }] },
@@ -145,12 +144,24 @@ customElements.define('site-header', class extends HTMLElement {
     const wide = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px)');
     let active = null;
     let closing = 0;
+    let opening = 0;
     const openMenu = (li) => {
       if (!wide.matches) return;
       clearTimeout(closing);
+      clearTimeout(opening);
       if (active === li) return;
       const panel = li.querySelector('.nav-panel');
       panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      // The links go straight under the word being pointed at, so the
+      // pointer only has to drop down (kept inside the page frame).
+      const links = panel.querySelector('.nav-panel-links');
+      const top = li.querySelector('.nav-top');
+      const inner = panel.querySelector('.nav-panel-inner');
+      links.style.marginLeft = '0px';
+      const box = links.getBoundingClientRect();
+      const frameRight = inner.getBoundingClientRect().right - parseFloat(getComputedStyle(inner).paddingRight);
+      const want = top.getBoundingClientRect().left + parseFloat(getComputedStyle(top).paddingLeft) - box.left;
+      links.style.marginLeft = `${Math.max(0, Math.min(want, frameRight - box.width - box.left))}px`;
       items.forEach((item) => {
         item.classList.toggle('is-active', item === li);
         item.querySelector('.nav-top').setAttribute('aria-expanded', String(item === li));
@@ -161,6 +172,7 @@ customElements.define('site-header', class extends HTMLElement {
     };
     const closeMenu = () => {
       clearTimeout(closing);
+      clearTimeout(opening);
       if (!active) return;
       active = null;
       header.classList.remove('menu-open');
@@ -171,7 +183,16 @@ customElements.define('site-header', class extends HTMLElement {
       });
     };
     items.forEach((li) => {
-      li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openMenu(li); });
+      // Once the sheet is open, moving along the bar switches at once. The
+      // first opening waits a moment, so a pointer merely crossing the bar
+      // on its way elsewhere does not flash the sheet open.
+      li.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(opening);
+        if (active) openMenu(li);
+        else opening = setTimeout(() => openMenu(li), 70);
+      });
+      li.addEventListener('pointerleave', () => clearTimeout(opening));
       li.addEventListener('focusin', () => openMenu(li));
     });
     header.addEventListener('pointerleave', () => { closing = setTimeout(closeMenu, 140); });
@@ -215,6 +236,20 @@ customElements.define('site-header', class extends HTMLElement {
     document.addEventListener('DOMContentLoaded', onScroll);
     onScroll();
   }
+});
+
+/* =============================================================
+   Email addresses are kept out of the pages' source so that address
+   harvesters do not pick them up: the page shows "name (at) domain",
+   and the real address is put together only when someone chooses
+   the link. Delegated on the document, so it covers the footer and
+   anything rendered later.
+   ============================================================= */
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('a.email[data-user][data-domain]');
+  if (!link) return;
+  e.preventDefault();
+  window.location.href = `mailto:${link.dataset.user}@${link.dataset.domain}`;
 });
 
 /* =============================================================
@@ -285,7 +320,7 @@ customElements.define('site-footer', class extends HTMLElement {
             <h2>Contact</h2>
             <p class="footer-pi">Jennifer Hong, MD</p>
             <p class="footer-role">Principal Investigator</p>
-            <a href="mailto:Jennifer.Hong@Dartmouth.edu">Jennifer.Hong@Dartmouth.edu</a>
+            <a class="email" href="/contact/" data-user="Jennifer.Hong" data-domain="Dartmouth.edu">Jennifer.Hong (at) Dartmouth.edu</a>
             <p class="footer-address">Vail Basic Sciences Building<br>74 College St<br>Hanover, NH 03755</p>
           </div>
 

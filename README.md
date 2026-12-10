@@ -95,7 +95,13 @@ Everything but `name` is optional. Keep the description to a sentence or two. Th
 
 ### Edit the research areas
 
-The full descriptions are on the Research page, [`research/index.html`](research/index.html): one `<section class="research-area">` per area, with its name and text. The homepage shows the same five in one row ([`index.html`](index.html), `.research-link`): the name, one line about it, and a link to that area's `id` on the Research page. Keep the two in step when an area is added or renamed.
+The full descriptions are on the Research page, [`research/index.html`](research/index.html): one `<section class="research-area">` per area, with its name, its drawing and its text. The homepage shows the same five as violet tiles ([`index.html`](index.html), `.research-tile`): the name over the drawing, linking to that area's `id` on the Research page. The menu's Research sheet lists them too (`NAV` in `js/components.js`). Keep the three in step when an area is added or renamed. To use a real image instead of a drawing, put an `<img>` in place of the `<svg>` inside `.research-art`.
+
+**Related papers.** Under each area the Research page lists up to three papers. A paper is listed when its entry in `data/publications.json` has `"area"` set to that section's `id`: `"epilepsy-mechanisms"`, `"computational-neuroscience"`, `"novel-therapies"`, `"care-access-ethics"` or `"surgery-outcomes"`. The newest three with the tag are shown, so tagging a new paper replaces the oldest.
+
+### Email addresses
+
+Do not write an address as a `mailto:` link or as `name@domain` in a page: address harvesters collect those. Write it as `<a class="email" href="/contact/" data-user="First.Last" data-domain="Dartmouth.edu">First.Last (at) Dartmouth.edu</a>`. The page shows the "(at)" form, and choosing it opens a message to the real address.
 
 ### Edit the navigation, header, or footer
 
@@ -120,6 +126,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 │   ├── people.js       # Renders the team grid + bio modal
 │   ├── publications.js # Renders the bibliography (and the homepage's newest papers)
 │   ├── software.js     # Renders the software page
+│   ├── research.js     # Lists each research area's related papers
 │   └── gallery.js      # Gallery/Timeline views, photo viewer
 ├── data/
 │   ├── people.json
