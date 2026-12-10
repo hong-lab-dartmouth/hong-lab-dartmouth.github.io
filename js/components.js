@@ -66,13 +66,45 @@ customElements.define('site-header', class extends HTMLElement {
     });
 
 
-    // Scroll: translucent once off the top; slips away while scrolling
-    // down, returns on any scroll up. Never hides with the menu open.
-    let lastY = window.scrollY;
+    // The menu's marker: a short rule under the current page's link that
+    // glides to whichever link is pointed at (or focused) and back again.
+    // It moves by transform only, so it runs at the display's frame rate.
+    const nav = this.querySelector('.main-nav');
+    const glide = document.createElement('span');
+    glide.className = 'nav-glide';
+    glide.setAttribute('aria-hidden', 'true');
+    nav.appendChild(glide);
+    const current = nav.querySelector('a[aria-current="page"]');
+    let shown = false;
+    const place = (link) => {
+      if (!link || getComputedStyle(glide).display === 'none') { glide.style.opacity = '0'; shown = false; return; }
+      const box = link.getBoundingClientRect();
+      const origin = nav.getBoundingClientRect();
+      const to = `translateX(${(box.left - origin.left).toFixed(1)}px) scaleX(${box.width.toFixed(1)})`;
+      if (!shown) {                                  // appearing: start where it is needed, then fade in
+        glide.style.transition = 'opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
+        glide.style.transform = to;
+        glide.getBoundingClientRect();
+        glide.style.transition = '';
+      } else glide.style.transform = to;
+      glide.style.opacity = '1';
+      shown = true;
+    };
+    nav.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') place(a); });
+      a.addEventListener('focus', () => place(a));
+    });
+    nav.addEventListener('pointerleave', () => place(current));
+    nav.addEventListener('focusout', (e) => { if (!nav.contains(e.relatedTarget)) place(current); });
+    window.addEventListener('resize', () => { shown = false; place(current); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { shown = false; place(current); });
+    place(current);
+
+    // Scroll: the bar stays in reach on every page; it turns translucent
+    // once the page has moved under it.
     let ticking = false;
     const onScroll = () => {
-      const y = window.scrollY;
-      header.classList.toggle('is-scrolled', y > 8);
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
       // Homepage: clear header while it sits over the full-screen image.
       // (While the page is still loading the banner may not be parsed yet;
       // on the homepage it is then assumed to be there, at the top.)
@@ -81,21 +113,50 @@ customElements.define('site-header', class extends HTMLElement {
         ? hero.getBoundingClientRect().bottom > header.offsetHeight + 1
         : document.readyState === 'loading' && document.body.classList.contains('homepage');
       header.classList.toggle('is-over-hero', overHero);
-      const goingDown = y > lastY + 4;
-      const goingUp = y < lastY - 4;
-      if (goingDown && y > 160 && !header.classList.contains('nav-open') && !header.classList.contains('is-over-hero') && !document.body.classList.contains('homepage')) header.classList.add('is-hidden');
-      else if (goingUp || y <= 160) header.classList.remove('is-hidden');
-      if (goingDown || goingUp) lastY = y;
       ticking = false;
     };
     window.addEventListener('scroll', () => {
       if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
     }, { passive: true });
-    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
     document.addEventListener('DOMContentLoaded', onScroll);
     onScroll();
   }
 });
+
+/* =============================================================
+   A smooth scroll to a place on the page, used by the People
+   menu and the Publications year jump: about half a second,
+   easing in and out, and it lets go the moment the reader
+   scrolls for themselves. Instant under reduced motion.
+   ============================================================= */
+window.glideTo = (target) => {
+  if (!target) return;
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  const end = Math.max(0, Math.min(
+    target.getBoundingClientRect().top + window.scrollY - margin,
+    document.documentElement.scrollHeight - window.innerHeight));
+  const start = window.scrollY;
+  const distance = end - start;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || Math.abs(distance) < 4) {
+    window.scrollTo(0, end);
+    return;
+  }
+  const duration = Math.min(900, 380 + Math.abs(distance) * 0.12);
+  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let began = 0;
+  let stopped = false;
+  const stop = () => { stopped = true; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((type) =>
+    window.addEventListener(type, stop, { passive: true, once: true }));
+  const frame = (now) => {
+    if (stopped) return;
+    if (!began) began = now;
+    const t = Math.min(1, (now - began) / duration);
+    window.scrollTo(0, start + distance * ease(t));
+    if (t < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
 
 customElements.define('site-footer', class extends HTMLElement {
   connectedCallback() {

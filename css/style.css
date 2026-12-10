@@ -233,21 +233,19 @@ a:hover {
 
     background: #ffffff;
     border-bottom: 1px solid var(--line);
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.2s ease;
+    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Once scrolled: translucent, with the page blurred beneath it. While
-   scrolling down it slips up out of view; any scroll up brings it back
-   (components.js toggles these classes). */
+/* The bar stays in reach on every page. Once the page has moved under
+   it, it turns translucent, with the page blurred beneath and a soft
+   shadow at its foot (components.js toggles the class). */
 .site-header.is-scrolled {
-    background: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.88);
     -webkit-backdrop-filter: saturate(160%) blur(0.875rem);
     backdrop-filter: saturate(160%) blur(0.875rem);
-}
-
-.site-header.is-hidden {
-    transform: translateY(-100%);
+    box-shadow: 0 0.75rem 1.5rem -1.25rem rgba(30, 20, 40, 0.35);
 }
 
 /* Homepage: over the full-screen nerve image the header is clear with
@@ -278,6 +276,7 @@ a:hover {
 .site-header.is-over-hero.is-scrolled:not(.nav-open) {
     background: rgba(18, 6, 36, 0.72);
     border-bottom-color: transparent;
+    box-shadow: none;
     -webkit-backdrop-filter: saturate(150%) blur(0.875rem);
     backdrop-filter: saturate(150%) blur(0.875rem);
 }
@@ -292,24 +291,20 @@ a:hover {
     color: #ffffff;
 }
 
-.site-header.is-over-hero:not(.nav-open) .main-nav a[aria-current="page"] {
-    text-decoration-color: rgba(255, 255, 255, 0.5);
+.site-header.is-over-hero:not(.nav-open) .nav-glide {
+    background: #ffffff;
 }
 
 .site-header.is-over-hero:not(.nav-open) .header-affiliations img {
     filter: brightness(0) invert(1);
 }
 
-.site-header {
-    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-                background-color 0.35s ease,
-                border-color 0.35s ease;
-}
-
 .main-nav a,
 .nav-toggle,
 .header-affiliations img {
-    transition: opacity 0.2s ease, color 0.35s ease, filter 0.35s ease;
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Homepage hero fills the first screen, running up under the header. */
@@ -371,10 +366,6 @@ body.homepage .hero-media img {
     will-change: transform;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .site-header.is-hidden { transform: none; }
-}
-
 .header-inner {
     max-width: calc(var(--content-max) + 2 * var(--gutter));
     margin: 0 auto;
@@ -394,6 +385,10 @@ body.homepage .hero-media img {
     padding: 0;
 }
 
+.main-nav {
+    position: relative;
+}
+
 .main-nav a {
     display: inline-block;
     padding: 0.75rem 0;            /* a full-height target around the word */
@@ -402,22 +397,36 @@ body.homepage .hero-media img {
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0;
-    transition: opacity 0.2s ease, color 0.35s ease;
 }
 
-
-/* Hover brightens softly, like the partner logos; the current page sits
-   at full strength with a fixed hairline rule beneath it. */
-.main-nav a:hover {
-    opacity: 1;
-}
-
+/* Pointing at a link brings it to full strength and lets the others
+   fall back; the current page always sits at full strength. */
+.main-nav a:hover,
+.main-nav a:focus-visible,
 .main-nav a[aria-current="page"] {
     opacity: 1;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: rgba(30, 20, 40, 0.35);
-    text-underline-offset: 0.625rem;
+}
+
+.main-nav ul:has(a:hover) a:not(:hover) {
+    opacity: 0.5;
+}
+
+/* The marker: a short rule under the current page's link that glides to
+   the link being pointed at and back (components.js moves it). */
+.nav-glide {
+    position: absolute;
+    left: 0;
+    bottom: 0.3125rem;
+    width: 1px;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--text);
+    opacity: 0;
+    transform-origin: 0 50%;
+    pointer-events: none;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Left side of the header: on inner pages the "Hong Lab" wordmark (a
@@ -512,20 +521,27 @@ body.homepage .hero-media img {
     cursor: pointer;
 }
 
+/* The two icons share the button's centre and cross-fade with a quarter turn. */
+.nav-toggle {
+    position: relative;
+}
+
 .nav-toggle svg {
+    position: absolute;
     display: block;
+    transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.3s cubic-bezier(0, 0, 0.2, 1);
 }
 
-.nav-toggle .icon-close {
-    display: none;
-}
-
+.nav-toggle .icon-close,
 .site-header.nav-open .nav-toggle .icon-menu {
-    display: none;
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.8);
 }
 
 .site-header.nav-open .nav-toggle .icon-close {
-    display: block;
+    opacity: 1;
+    transform: none;
 }
 
 
@@ -1420,6 +1436,47 @@ body.homepage .hero-media img {
     opacity: 1;
 }
 
+/* "Jump to year": a plain menu with its own chevron. */
+.pub-jump {
+    position: relative;
+    margin-left: auto;
+}
+
+.pub-jump select {
+    height: 2.75rem;
+    padding: 0 2.375rem 0 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(30, 20, 40, 0.12);
+    color: var(--text-soft);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.pub-jump::after {
+    content: "";
+    position: absolute;
+    right: 1.0625rem;
+    top: 50%;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-top: -0.3438rem;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.pub-jump select:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--accent-page);
+}
+
 .pub-count {
     min-height: 1.5rem;
     margin: 0.625rem 0 0.375rem;
@@ -1454,6 +1511,7 @@ body.homepage .hero-media img {
     grid-template-columns: 4rem minmax(0, 1fr);
     gap: 0 2rem;
     margin-bottom: 1.5rem;
+    scroll-margin-top: calc(var(--header-h) + 0.75rem);   /* where "Jump to year" lands it */
 }
 
 .pub-year[hidden] {
@@ -1645,6 +1703,10 @@ body.homepage .hero-media img {
     .pub-search {
         flex: 1 1 100%;
         order: -1;
+    }
+
+    .pub-jump {
+        margin-left: 0;
     }
 
     .pub-count {
@@ -2717,6 +2779,9 @@ body.homepage .hero-media img {
         display: flex;
     }
 
+    /* The menu drops in under the bar: the panel fades down into place and
+       its links follow one after another. Closed, it is out of the tab
+       order as well as out of sight. */
     .main-nav {
         position: absolute;
         top: 100%;
@@ -2724,24 +2789,48 @@ body.homepage .hero-media img {
         right: 0;
         background: #ffffff;
         border-top: 1px solid var(--line);
-        box-shadow: 0 1px 0 var(--line);
-        max-height: 0;
-        overflow: hidden;
-        visibility: hidden;          /* closed: out of the tab order too, not merely zero height */
-        transition: max-height 0.35s ease, visibility 0s linear 0.35s;
+        box-shadow: 0 1.5rem 2rem -1.5rem rgba(30, 20, 40, 0.3);
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        visibility: hidden;
+        transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    visibility 0s linear 0.3s;
     }
 
     .site-header.nav-open .main-nav {
-        max-height: 70vh;
+        opacity: 1;
+        transform: none;
         visibility: visible;
-        transition: max-height 0.35s ease, visibility 0s;
+        transition: opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 0.3s cubic-bezier(0, 0, 0.2, 1),
+                    visibility 0s;
     }
 
     .main-nav ul {
         flex-direction: column;
         gap: 0;
-        padding: 0.375rem 0;
+        padding: 0.375rem 0 0.625rem;
     }
+
+    .main-nav li {
+        opacity: 0;
+        transform: translateY(-0.375rem);
+        transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+                    transform 0.3s cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    .site-header.nav-open .main-nav li {
+        opacity: 1;
+        transform: none;
+    }
+
+    .site-header.nav-open .main-nav li:nth-child(1) { transition-delay: 0.04s; }
+    .site-header.nav-open .main-nav li:nth-child(2) { transition-delay: 0.07s; }
+    .site-header.nav-open .main-nav li:nth-child(3) { transition-delay: 0.10s; }
+    .site-header.nav-open .main-nav li:nth-child(4) { transition-delay: 0.13s; }
+    .site-header.nav-open .main-nav li:nth-child(5) { transition-delay: 0.16s; }
+    .site-header.nav-open .main-nav li:nth-child(n + 6) { transition-delay: 0.19s; }
 
     .main-nav a {
         display: block;
@@ -2749,8 +2838,17 @@ body.homepage .hero-media img {
         font-size: 1.0625rem;
     }
 
+    .main-nav ul:has(a:hover) a:not(:hover) {
+        opacity: 0.8;                /* no falling back in a list that is tapped, not pointed at */
+    }
+
+    /* Here the current page is marked in the brand violet; the gliding rule is for the bar. */
     .main-nav a[aria-current="page"] {
-        text-underline-offset: 0.375rem;
+        color: var(--accent-page);
+    }
+
+    .nav-glide {
+        display: none;
     }
 }
 
