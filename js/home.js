@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 src: new URL(img.getAttribute('src'), galleryUrl).href,
                 alt: img.getAttribute('alt') || '',
                 caption: text || img.getAttribute('alt') || '',
+                focus: (img.style && img.style.objectPosition) || '',   // where a cropped frame should look
             }));
         });
     } catch (e) {
@@ -135,18 +136,27 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (photos.length < 2) return;
 
-    frame.innerHTML = '';
-    caption.textContent = photos[0].caption;          // the page's built-in caption may be a different photo's
+    // Start from the photo already on the page, so nothing swaps as this loads.
+    const builtIn = frame.querySelector('img');
+    const first = builtIn ? photos.findIndex((p) => p.src === builtIn.src) : -1;
+    if (first > 0) photos = photos.slice(first).concat(photos.slice(0, first));
+
+    caption.textContent = photos[0].caption;
     const slides = photos.map((p, i) => {
-        const img = document.createElement('img');
-        img.className = 'lab-life-slide' + (i === 0 ? ' is-active' : '');
-        img.src = p.src;
-        img.alt = p.alt;
-        img.loading = i === 0 ? 'eager' : 'lazy';
-        img.decoding = 'async';
-        frame.appendChild(img);
+        const reuse = i === 0 && first >= 0;
+        const img = reuse ? builtIn : document.createElement('img');
+        if (!reuse) {
+            img.className = 'lab-life-slide' + (i === 0 ? ' is-active' : '');
+            img.src = p.src;
+            img.alt = p.alt;
+            img.loading = i === 0 ? 'eager' : 'lazy';
+            img.decoding = 'async';
+        }
+        if (p.focus) img.style.objectPosition = p.focus;
+        if (!reuse) frame.appendChild(img);
         return img;
     });
+    if (first < 0 && builtIn) builtIn.remove();
 
     const dots = document.createElement('div');
     dots.className = 'lab-life-dots';
