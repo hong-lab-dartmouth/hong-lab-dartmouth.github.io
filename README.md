@@ -14,9 +14,9 @@ Most updates do not require touching HTML. The content files are:
 
 ### Add a lab member
 
-1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB, with the face large and clear (a head-and-shoulders photo works best).
+1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB, with the face large and clear (a head-and-shoulders photo works best). The bio pop-up shows this whole photo.
 2. Add two cropped copies, both always `.jpg`:
-   - `assets/img/people/sm/First Last.jpg`: 400×500px (4:5), cropped head-and-shoulders with the face in the middle, a little above centre. This is the portrait on the People page and in the bio pop-up.
+   - `assets/img/people/sm/First Last.jpg`: 400×500px (4:5), cropped head-and-shoulders with the face in the middle, a little above centre. This is the round portrait on the People page.
    - `assets/img/people/xs/First Last.jpg`: 96×96px, a square around the face. This is the small round face on the homepage.
 
    If the `sm` copy is missing the page falls back to the full photo (cropped toward the top); if the `xs` copy is missing that face is simply left out of the homepage row.
@@ -32,7 +32,7 @@ Most updates do not require touching HTML. The content files are:
    }
    ```
 
-   `scholar`, `linkedin`, and `description` are all optional. Clicking a portrait opens a bio modal showing whatever is present. Two more optional fields: `"role"` (shown under the name when it differs from the section, e.g. `"MD-PhD Student"`) and `"focus"` (a CSS `object-position` such as `"50% 35%"`, only used for a photo that has no `sm` copy yet).
+   `scholar`, `linkedin`, and `description` are all optional. Clicking a portrait opens a bio modal showing whatever is present. Three more optional fields: `"role"` (shown under the name when it differs from the section, e.g. `"MD-PhD Student"`), `"face"` (where the face is in the full photo, as a CSS `object-position` such as `"50% 30%"`, so the bio pop-up frames it), and `"focus"` (the same idea for the round portrait, only needed for a photo that has no `sm` copy yet).
 
 ### Add photos to the gallery
 
@@ -67,7 +67,9 @@ To add something by hand (for example a paper that is not in PubMed), add an ite
 
 "Hong J" is bolded automatically in the author list.
 
-**First pages.** The homepage shows the five newest papers as pages, and the Publications page shows a row of first pages across the top and a small one beside each paper that has one. An entry with an `"image"` shows that picture; on the homepage one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
+**First pages.** The homepage shows the five newest papers as pages, and the Publications page shows a row of first pages across the top. An entry with an `"image"` shows that picture; on the homepage one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
+
+**Journal badges and links.** Each row on the Publications page has a round badge with the journal's standard abbreviation (the entry's `"abbr"`, e.g. `"J Neurosurg"`; without one the full name is used) and links to the publisher, to PubMed (from `"pmid"`) and to the free full text in PubMed Central (from `"pmcid"`, if there is one). The sync fills in all three fields.
 
 **Filter and search.** The Publications page can show all papers or only those with "Hong J" as first or last author, and searches titles, authors, journals and years. Both work from the same file; nothing extra to maintain.
 
@@ -87,7 +89,7 @@ Add an object to the `tools` array in `data/software.json`:
 }
 ```
 
-Everything but `name` is optional. The first link is drawn as the main button; `quickstart` is the list of commands shown in the dark panel, with a copy button.
+Everything but `name` is optional. Keep the description to a sentence or two. The first link is drawn as the main button; `quickstart` (the commands) and `citation` stay folded under "Quick start" and "How to cite" until someone opens them.
 
 ### Edit the research areas
 

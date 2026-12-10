@@ -5,13 +5,12 @@
       "name": "VirtualPNN",
       "tagline": "Virtual perineuronal net staining from routine H&E slides of human brain",
       "description": [
-        "VirtualPNN is an unpaired image-translation model that generates aggrecan-like perineuronal net (PNN) staining from hematoxylin and eosin (H&E)-stained sections of human brain. It builds on AI-FFPE, a variant of Contrastive Unpaired Translation, and adds a VGG16 perceptual loss and an anti-vessel loss.",
-        "The repository holds the code, the trained weights of every model compared in the paper, and a supervised per-cell reference classifier. The weights are for virtual-staining research, not for PNN detection or quantification."
+        "Code and trained weights for virtual-staining research. Not for PNN detection or quantification."
       ],
       "facts": [
         "Python and PyTorch",
-        "Code: BSD 3-Clause",
-        "Weights: CC BY 4.0"
+        "BSD 3-Clause code",
+        "CC BY 4.0 weights"
       ],
       "links": [
         {

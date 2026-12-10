@@ -11,7 +11,9 @@ What it does
   * Fetches metadata for those PMIDs from NCBI E-utilities (efetch).
   * Matches bibliography items to existing entries by PMID, then DOI, then
     normalised title. Hand-written entries are never rewritten; a matched
-    entry only gains a "pmid" field.
+    entry only gains fields it lacks: "pmid", "abbr" (the journal's
+    standard abbreviation, shown in the round badge on the Publications
+    page) and "pmcid" (a free full text in PubMed Central, if any).
   * Adds missing papers in the same style as the existing ones.
       - Ahead-of-print papers get "pending": true and are refreshed on later
         runs until volume/pages exist.
@@ -216,6 +218,10 @@ def parse_article(art):
     return {
         "pmid": pmid, "title": title, "authors": ", ".join(authors), "doi": doi,
         "journal": (a.findtext("Journal/Title") or "").strip(),
+        "abbr": (a.findtext("Journal/ISOAbbreviation")
+                 or art.findtext("MedlineCitation/MedlineJournalInfo/MedlineTA") or "").strip(),
+        "pmcid": next((i.text.strip() for i in art.findall("PubmedData/ArticleIdList/ArticleId")
+                       if i.get("IdType") == "pmc" and i.text), ""),
         "issn": (a.findtext("Journal/ISSN") or "").strip(),
         "volume": volume, "issue": issue, "pages": pages, "pending": pending,
         "preprint": preprint, "key": key, "year": str(key[0]), "types": types,
@@ -248,7 +254,7 @@ def dump(data):
         items = []
         for it in g["items"]:
             f = []
-            order = ["title", "authors", "venue", "pmid", "also_pmids", "preprint", "pending"]
+            order = ["title", "authors", "venue", "abbr", "pmid", "pmcid", "also_pmids", "preprint", "pending"]
             for k in order + [k for k in it if k not in order + ["links"]]:
                 if k in it:
                     f.append(f'          "{k}": {j(it[k])}')
@@ -278,7 +284,12 @@ def build_entry(rec, jmap):
         venue += ", " + expand_pages(rec["pages"])
     url = (f"https://doi.org/{rec['doi']}" if rec["doi"]
            else f"https://pubmed.ncbi.nlm.nih.gov/{rec['pmid']}/")
-    e = {"title": rec["title"], "authors": rec["authors"], "venue": venue, "pmid": rec["pmid"]}
+    e = {"title": rec["title"], "authors": rec["authors"], "venue": venue}
+    if rec["abbr"]:
+        e["abbr"] = rec["abbr"]
+    e["pmid"] = rec["pmid"]
+    if rec["pmcid"]:
+        e["pmcid"] = rec["pmcid"]
     if rec["preprint"]:
         e["preprint"] = True
     if rec["pending"]:
@@ -355,6 +366,7 @@ def main():
                 or by_title.get(norm_title(rec["title"])))
 
     erratum, attach, to_add, refresh, supersede, merge, ignored = [], [], [], [], [], [], []
+    extras = set()
     for p in pmids:
         if p in ignore:
             ignored.append(p)
@@ -369,6 +381,10 @@ def main():
         matched.add(id(ex))
         if p == ex.get("pmid"):
             keys[id(ex)] = rec["key"]
+            for k in ("abbr", "pmcid"):                 # filled in once, never overwritten
+                if rec[k] and not ex.get(k):
+                    ex[k] = rec[k]
+                    extras.add(id(ex))
             jn = re.sub(r",\s*\d.*$", "", ex["venue"])
             jmap.setdefault(journal_key(jn), jn)
             if rec["issn"]:
@@ -435,8 +451,8 @@ def main():
             for r in rest:
                 label = tidy_journal(r["journal"]) if rec["preprint"] else "Preprint"
                 entry["links"].append({"label": label, "url": rec_url(r)})
-            entry = {k: entry[k] for k in ["title", "authors", "venue", "pmid", "also_pmids",
-                                           "preprint", "pending", "links"] if k in entry}
+            entry = {k: entry[k] for k in ["title", "authors", "venue", "abbr", "pmid", "pmcid",
+                                           "also_pmids", "preprint", "pending", "links"] if k in entry}
         place(data, entry, rec, keys)
         added.append(rec)
 
@@ -467,7 +483,8 @@ def main():
                 print(f"ERROR: incomplete entry {it}; nothing written", file=sys.stderr)
                 return 1
 
-    print(f"Added {len(added)}; pmid attached to {len(attach)}; pending refreshed {len(refreshed)}; "
+    print(f"Added {len(added)}; pmid attached to {len(attach)}; abbreviation or PMC id added to "
+          f"{len(extras)}; pending refreshed {len(refreshed)}; "
           f"preprints replaced by their papers {len(superseded)}; duplicate records folded in {len(merge)}; "
           f"errata skipped {len(erratum)}; ignored {len(ignored)}; needs manual entry "
           f"{len(manual) + len(no_meta)}; in file but not in bibliography {len(not_in_bib)}")
