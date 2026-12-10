@@ -1,72 +1,3 @@
-document.addEventListener('DOMContentLoaded', () => {
-    /* =========================
-       Research index
-       "Research" (the overview) is selected on load. Pointing at an area
-       (hover, keyboard focus or tap) crossfades its description in, and
-       the pill on the line glides to it; the last one stays shown so it
-       can be read. The pill moves by transform at the display's full
-       frame rate.
-    ========================= */
-
-    const list = document.querySelector('.research-list');
-    if (!list) return;
-
-    const tabs = Array.from(list.querySelectorAll('.research-tab'));
-    const panels = Array.from(document.querySelectorAll('.research-area'));
-
-    const marker = document.createElement('span');
-    marker.className = 'research-marker';
-    marker.setAttribute('aria-hidden', 'true');
-    list.appendChild(marker);
-
-    let current = null;
-
-    // The label's own width (the overview tab carries extra room for its divider).
-    function labelBox(tab) {
-        const pad = parseFloat(getComputedStyle(tab).paddingRight) || 0;
-        return { left: tab.offsetLeft, width: tab.offsetWidth - pad };
-    }
-
-    function place() {
-        if (!current) return;
-        const { left, width } = labelBox(current);
-        // A fixed-size pill (its width scales with the root size), centred over the selected label.
-        marker.style.transform = `translateX(${left + width / 2 - marker.offsetWidth / 2}px)`;
-    }
-
-    function show(tab) {
-        if (tab === current) return;
-        current = tab;
-        const target = document.getElementById(tab.getAttribute('aria-controls'));
-
-        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-        panels.forEach((p) => p.classList.toggle('is-active', p === target));
-        place();
-    }
-
-    tabs.forEach((tab) => {
-        tab.addEventListener('pointerenter', () => show(tab));
-        tab.addEventListener('focus', () => show(tab));
-        tab.addEventListener('click', () => {
-            show(tab);
-            // Narrow screens: keep the tapped area in view if the row scrolls.
-            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-        });
-    });
-
-    // Place the default without animating, once fonts have set the widths.
-    const init = () => {
-        marker.style.transition = 'none';
-        show(tabs[0]);
-        place();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            marker.style.transition = '';
-        }));
-    };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(init);
-    window.addEventListener('resize', place);
-});
-
 /* =========================
    Hero scroll transition
    Over the first screen of scrolling, the full-bleed nerve image eases
@@ -87,10 +18,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const W = box.offsetWidth, H = box.offsetHeight;
         const p = Math.min(1, Math.max(0, window.scrollY / (H * 0.85)));
         const e = 1 - Math.pow(1 - p, 3);                       // ease-out
-        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-        const side = e * Math.min(3.5 * rem, W * 0.05);
+        const root = getComputedStyle(document.documentElement);
+        const rem = parseFloat(root.fontSize) || 16;
+        // Never drawn in past the page frame's edge, so the header's logo and
+        // menu button (which sit on that edge) stay inside the panel.
+        const frameEdge = Math.max(parseFloat(root.getPropertyValue('--gutter')) * rem,
+                                   (W - parseFloat(root.getPropertyValue('--content-max')) * rem) / 2);
+        const side = e * Math.max(0, Math.min(3.5 * rem, W * 0.05, frameEdge - 0.5 * rem));
         const vert = side * (H / W);
         box.style.clipPath = `inset(${vert.toFixed(1)}px ${side.toFixed(1)}px round ${(e * rem).toFixed(1)}px)`;
+        // The header's frosted bar keeps to the same sides as the panel beneath it.
+        document.documentElement.style.setProperty('--hero-inset', `${side.toFixed(1)}px`);
         img.style.transform = `scale(${(1 + 0.07 * e).toFixed(4)})`;
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };

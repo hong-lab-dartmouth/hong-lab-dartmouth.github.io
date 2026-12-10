@@ -10,7 +10,15 @@
   <meta property="og:description" content="A neurosurgical systems biology group at Dartmouth's Geisel School of Medicine.">
   <meta property="og:image" content="assets/img/sciatic-nerve.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=20261209">
+  <link rel="preload" as="image" href="assets/img/sciatic-nerve.webp" type="image/webp" media="(min-width: 861px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/img/sciatic-nerve-narrow.webp" type="image/webp" media="(max-width: 860px)" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=20261210">
   <link rel="icon" type="image/png" href="assets/favicon.png?v=20261006">
 </head>
 
@@ -24,16 +32,19 @@
       <div class="hero-stage">
         <div class="hero-image-box">
           <div class="hero-media" aria-hidden="true">
-          <picture>
-          <source srcset="assets/img/sciatic-nerve.webp" type="image/webp">
-          <img class="hero-image" src="assets/img/sciatic-nerve.jpg"
-               alt=""
-               width="4960" height="1300" fetchpriority="high" decoding="async">
-        </picture>
+            <!-- Narrow screens only ever show the middle of the panorama, so
+                 they get a centre crop a third of the size. -->
+            <picture>
+              <source media="(max-width: 860px)" srcset="assets/img/sciatic-nerve-narrow.webp" type="image/webp">
+              <source media="(max-width: 860px)" srcset="assets/img/sciatic-nerve-narrow.jpg">
+              <source srcset="assets/img/sciatic-nerve.webp" type="image/webp">
+              <img class="hero-image" src="assets/img/sciatic-nerve.jpg"
+                   alt=""
+                   width="4960" height="1300" fetchpriority="high" decoding="async">
+            </picture>
           </div>
 
           <div class="hero-content">
-            <p class="hero-kicker">Geisel School of Medicine <span class="kicker-break">at Dartmouth</span></p>
             <h1 class="hero-heading">Hong Lab</h1>
             <p class="hero-subheading">neurosurgical systems biology</p>
             <div class="hero-affiliations" aria-label="Affiliations">
@@ -49,49 +60,10 @@
       </div>
     </section>
 
-    <section class="research" id="research-start">
-      <div class="research-main">
-        <h2 class="visually-hidden">Research</h2>
-        <div class="research-list" aria-label="Research areas">
-          <button class="research-tab research-tab-overview" type="button" id="research-tab-overview" aria-controls="research-overview" aria-pressed="true">Research</button>
-          <button class="research-tab" type="button" id="research-tab-0" aria-controls="research-area-0" aria-pressed="false" aria-label="Molecular &amp; Cellular Mechanisms of Epilepsy">Epilepsy</button>
-          <button class="research-tab" type="button" id="research-tab-1" aria-controls="research-area-1" aria-pressed="false" aria-label="AI &amp; Computational Neuroscience">AI</button>
-          <button class="research-tab" type="button" id="research-tab-2" aria-controls="research-area-2" aria-pressed="false" aria-label="Novel Therapies in Neurological Disease">Therapies</button>
-          <button class="research-tab" type="button" id="research-tab-3" aria-controls="research-area-3" aria-pressed="false" aria-label="Neurosurgical Care, Access &amp; Ethics">Ethics</button>
-          <button class="research-tab" type="button" id="research-tab-4" aria-controls="research-area-4" aria-pressed="false" aria-label="Epilepsy Surgery &amp; Outcomes">Outcomes</button>
-        </div>
-
-        <div class="research-detail" aria-live="polite">
-            <article class="research-area research-overview is-active" id="research-overview" aria-labelledby="research-tab-overview">
-              <p>We are a neuroscience research group working between the operating room and the laboratory to investigate neurological disease, such as drug-resistant epilepsy and peripheral neuropathy. Our work extends to questions of patient access to neurosurgical interventions and related issues of equity and ethics.</p>
-            </article>
-
-            <article class="research-area" id="research-area-0" aria-labelledby="research-tab-0">
-              <h3>Molecular &amp; Cellular Mechanisms of Epilepsy</h3>
-              <p>Understanding seizures requires investigating the tissue in which they arise. Our group works directly with resected surgical brain tissue, using it as a window into the cellular and molecular landscape of epilepsy. Our work spans several directions: the role of somatic mutations in focal epilepsy; cell-type-specific gene expression differences across epilepsy subtypes including focal cortical dysplasia and mesial temporal sclerosis; the biology of perineuronal nets and their potential contribution to seizure generation.</p>
-            </article>
-
-            <article class="research-area" id="research-area-1" aria-labelledby="research-tab-1">
-              <h3>AI &amp; Computational Neuroscience</h3>
-              <p>Traditional methods for analysing brain tissue in detail are labour-intensive and can be challenging to scale. We are developing a virtual staining platform that uses deep learning to extract structural information from routine pathology slides without the need for specialised staining. This will make it possible to analyse large collections of archived tissue for markers that would otherwise stay invisible.</p>
-            </article>
-
-            <article class="research-area" id="research-area-2" aria-labelledby="research-tab-2">
-              <h3>Novel Therapies in Neurological Disease</h3>
-              <p>We use mouse models to address questions that are less tractable in human tissue and to test potential therapeutic approaches. Current work includes investigating the distribution of AAV-based gene therapies in the brain, a growing consideration as viral vector approaches move toward clinical use in epilepsy. We also study diabetic peripheral neuropathy, examining the molecular pathways involved in nerve degeneration and regeneration and exploring the potential of microtubule-stabilising compounds as a therapeutic strategy.</p>
-            </article>
-
-            <article class="research-area" id="research-area-3" aria-labelledby="research-tab-3">
-              <h3>Neurosurgical Care, Access &amp; Ethics</h3>
-              <p>Good neurosurgical care depends not only on what happens in the operating room, but also on who can access it. We examine questions of access, equity, and ethics in neurosurgical practice including disparities in care for rural patients, the dynamics of informed consent, and the impact of emerging treatments on how stroke care is organised at a systems level.</p>
-            </article>
-
-            <article class="research-area" id="research-area-4" aria-labelledby="research-tab-4">
-              <h3>Epilepsy Surgery &amp; Outcomes</h3>
-              <p>Surgical approaches can lead to seizure reduction and cognitive improvement in patients whose epilepsy does not respond to medication, yet outcomes are variable and not straightforward to predict. We study molecular and electrophysiological predictors of surgical outcomes. Additionally, we are conducting an institutional review of different surgical approaches over the past 15 years, allowing us to track how the field has evolved and which approaches work best for which patients.</p>
-            </article>
-        </div>
-      </div>
+    <!-- The lab in one statement, with life in the lab beside it. The
+         "Research" nav link lands here. -->
+    <section class="home-section home-intro" id="research-start">
+      <p class="home-statement">We are a neuroscience research group working between the operating room and the laboratory to investigate neurological disease, such as drug-resistant epilepsy and peripheral neuropathy. Our work extends to questions of patient access to neurosurgical interventions and related issues of equity and ethics.</p>
 
       <figure class="lab-life" aria-label="Photographs from the lab">
         <div class="lab-life-frame">
@@ -104,11 +76,60 @@
       </figure>
     </section>
 
+    <!-- Research: every area set out in full, name beside description. -->
+    <section class="home-section research" aria-labelledby="research-heading">
+      <h2 class="section-heading" id="research-heading">Research</h2>
+      <div class="research-rows">
+        <article class="research-row">
+          <h3>Molecular &amp; Cellular Mechanisms of Epilepsy</h3>
+          <p>Understanding seizures requires investigating the tissue in which they arise. Our group works directly with resected surgical brain tissue, using it as a window into the cellular and molecular landscape of epilepsy. Our work spans several directions: the role of somatic mutations in focal epilepsy; cell-type-specific gene expression differences across epilepsy subtypes including focal cortical dysplasia and mesial temporal sclerosis; the biology of perineuronal nets and their potential contribution to seizure generation.</p>
+        </article>
+
+        <article class="research-row">
+          <h3>AI &amp; Computational Neuroscience</h3>
+          <p>Traditional methods for analysing brain tissue in detail are labour-intensive and can be challenging to scale. We are developing a virtual staining platform that uses deep learning to extract structural information from routine pathology slides without the need for specialised staining. This will make it possible to analyse large collections of archived tissue for markers that would otherwise stay invisible.</p>
+        </article>
+
+        <article class="research-row">
+          <h3>Novel Therapies in Neurological Disease</h3>
+          <p>We use mouse models to address questions that are less tractable in human tissue and to test potential therapeutic approaches. Current work includes investigating the distribution of AAV-based gene therapies in the brain, a growing consideration as viral vector approaches move toward clinical use in epilepsy. We also study diabetic peripheral neuropathy, examining the molecular pathways involved in nerve degeneration and regeneration and exploring the potential of microtubule-stabilising compounds as a therapeutic strategy.</p>
+        </article>
+
+        <article class="research-row">
+          <h3>Neurosurgical Care, Access &amp; Ethics</h3>
+          <p>Good neurosurgical care depends not only on what happens in the operating room, but also on who can access it. We examine questions of access, equity, and ethics in neurosurgical practice including disparities in care for rural patients, the dynamics of informed consent, and the impact of emerging treatments on how stroke care is organised at a systems level.</p>
+        </article>
+
+        <article class="research-row">
+          <h3>Epilepsy Surgery &amp; Outcomes</h3>
+          <p>Surgical approaches can lead to seizure reduction and cognitive improvement in patients whose epilepsy does not respond to medication, yet outcomes are variable and not straightforward to predict. We study molecular and electrophysiological predictors of surgical outcomes. Additionally, we are conducting an institutional review of different surgical approaches over the past 15 years, allowing us to track how the field has evolved and which approaches work best for which patients.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- The three newest papers, drawn from data/publications.json. -->
+    <section class="home-section home-pubs" aria-labelledby="home-pubs-heading">
+      <div class="section-head">
+        <h2 class="section-heading" id="home-pubs-heading">Recent publications</h2>
+        <a class="section-link" href="/publications/">All publications <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="home-pubs-list" id="publications-section" data-limit="3"></div>
+    </section>
+
+    <section class="home-section home-join" aria-labelledby="home-join-heading">
+      <h2 class="section-heading" id="home-join-heading">Join the lab</h2>
+      <div class="home-join-body">
+        <p>We work with undergraduate, medical, and PhD students interested in neuroscience, imaging, and computational research.</p>
+        <a class="button" href="/contact/">Get in touch <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </section>
+
   </main>
 
   <site-footer></site-footer>
 
-  <script src="js/components.js?v=20261006b"></script>
-  <script src="js/home.js?v=20261209"></script>
+  <script src="js/components.js?v=20261210"></script>
+  <script src="js/publications.js?v=20261210"></script>
+  <script src="js/home.js?v=20261210"></script>
 </body>
 </html>

@@ -28,6 +28,14 @@ Most updates do not require touching HTML. The two content files are:
 
    `scholar`, `linkedin`, and `description` are all optional. Clicking a photo opens a bio modal showing whatever is present.
 
+### Add photos to the gallery
+
+1. Export each photo as a JPEG no wider or taller than 1600px and drop it into `assets/img/gallery/`.
+2. In [`gallery/index.html`](gallery/index.html), add a `<figure class="gallery-item tl-entry">` for the event under its year, newest first. An event's photos all go in its `.gallery-media`; the caption is a title (`.gallery-caption`) and one line of detail (`.gallery-meta`). `data-caption` is what the homepage slideshow says.
+3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`): every photo sits in a named area sized to its shape (4:3 or 3:4), so a new photo needs a new area in `grid-template-areas` and a class that puts it there. The Timeline view and phones need nothing extra.
+
+The homepage slideshow picks up every gallery photo on its own.
+
 ### Add a publication
 
 Add an item under the matching year's `items` array in `data/publications.json`:
@@ -51,7 +59,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero + research accordion)
+├── index.html          # Home (hero, statement, research areas, newest papers, join)
 ├── people/             # /people/
 ├── publications/       # /publications/
 ├── gallery/            # /gallery/
@@ -59,10 +67,10 @@ These are shared across every page as web components in [`js/components.js`](js/
 ├── css/style.css       # All styles
 ├── js/
 │   ├── components.js   # Shared <site-header> / <site-footer> + nav
-│   ├── home.js         # Homepage interactions (hero, accordion)
+│   ├── home.js         # Homepage: hero scroll effect, photo slideshow
 │   ├── people.js       # Renders the team grid + bio modal
-│   ├── publications.js # Renders the bibliography
-│   └── gallery.js      # Photo lightbox
+│   ├── publications.js # Renders the bibliography (and the homepage's newest three)
+│   └── gallery.js      # Gallery/Timeline views, photo viewer
 ├── data/
 │   ├── people.json
 │   └── publications.json

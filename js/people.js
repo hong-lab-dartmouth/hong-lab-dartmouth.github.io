@@ -1,6 +1,7 @@
 /* People page: one unified team grid (PI first, then PhD -> Medical ->
    Undergraduate) plus the alumni list, all from data/people.json.
-   Clicking a photo opens the bio modal (bio + scholar link). */
+   A photo with a bio behind it is a button that opens the bio modal
+   (bio + scholar link); the modal takes focus and gives it back. */
 
 const SECTION_ORDER = ['phd students', 'medical students', 'undergraduate students'];
 
@@ -17,7 +18,11 @@ async function loadPeoplePage() {
   const mText = document.getElementById('bio-modal-text');
   const mLinks = document.getElementById('bio-modal-links');
 
+  const mClose = document.getElementById('bio-modal-close');
+  let opener = null;
+
   function openModal(person) {
+    opener = document.activeElement;
     mImage.src = person.image;
     mImage.alt = person.alt || person.name;
     mName.textContent = person.name;
@@ -52,18 +57,28 @@ async function loadPeoplePage() {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    mClose.focus({ preventScroll: true });
   }
 
   function closeModal() {
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
 
-  document.getElementById('bio-modal-close').addEventListener('click', closeModal);
+  mClose.addEventListener('click', closeModal);
   document.getElementById('bio-modal-overlay').addEventListener('click', closeModal);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'Tab') {
+      // Keep focus inside the bio while it is open.
+      const f = Array.from(modal.querySelectorAll('button, a[href]'));
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
 
   /* ---- Build the unified team list ---- */
@@ -85,13 +100,28 @@ async function loadPeoplePage() {
     const card = document.createElement('div');
     card.className = 'person-card';
     const clickable = (person.description && person.description.trim()) || person.scholar || person.linkedin;
+    // With a bio behind it the photo is a real button (keyboard and screen reader reachable).
+    const photo = clickable
+      ? `<button class="person-photo is-clickable" type="button" aria-label="About ${person.name}">
+           <img src="${person.image}" alt="" loading="lazy" decoding="async">
+         </button>`
+      : `<div class="person-photo">
+           <img src="${person.image}" alt="${person.alt || person.name}" loading="lazy" decoding="async">
+         </div>`;
     card.innerHTML = `
-      <div class="person-photo${clickable ? ' is-clickable' : ''}">
-        <img src="${person.image}" alt="${person.alt || person.name}" loading="lazy" decoding="async">
-      </div>
+      ${photo}
       <h2>${person.name}</h2>
       ${person.title ? `<p class="person-title">${person.title}</p>` : ''}`;
     if (clickable) card.querySelector('.person-photo').addEventListener('click', () => openModal(person));
+
+    // A photo still on its way eases in when it arrives, instead of popping.
+    const img = card.querySelector('img');
+    if (!img.complete) {
+      img.classList.add('is-loading');
+      const arrived = () => img.classList.remove('is-loading');
+      img.addEventListener('load', arrived, { once: true });
+      img.addEventListener('error', arrived, { once: true });
+    }
     grid.appendChild(card);
   });
 
