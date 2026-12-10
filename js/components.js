@@ -11,19 +11,19 @@
 
 // The menu, shared by the header and the footer. Each item opens a sheet
 // under the bar (wide screens with a mouse) with that section's own
-// links, in groups, and a picture. On phones and in the footer only the
-// top-level links are used. A link's third value marks it as external.
+// links, in groups. On phones and in the footer only the top-level links
+// are used. A link's third value marks it as external.
 const YEAR = new Date().getFullYear();
 const NAV = [
-  { label: 'Research', href: '/research/', image: '/assets/img/menu/research.jpg',
+  { label: 'Research', href: '/research/',
     groups: [{ title: 'Research areas', links: [
-      ['Molecular &amp; Cellular Mechanisms of Epilepsy', '/research/#epilepsy-mechanisms'],
-      ['AI &amp; Computational Neuroscience', '/research/#computational-neuroscience'],
-      ['Novel Therapies in Neurological Disease', '/research/#novel-therapies'],
-      ['Neurosurgical Care, Access &amp; Ethics', '/research/#care-access-ethics'],
-      ['Epilepsy Surgery &amp; Outcomes', '/research/#surgery-outcomes'],
+      ['Molecular &amp; Cellular Mechanisms of Epilepsy', '/research/epilepsy-mechanisms/'],
+      ['AI &amp; Computational Neuroscience', '/research/computational-neuroscience/'],
+      ['Novel Therapies in Neurological Disease', '/research/novel-therapies/'],
+      ['Neurosurgical Care, Access &amp; Ethics', '/research/care-access-ethics/'],
+      ['Epilepsy Surgery &amp; Outcomes', '/research/surgery-outcomes/'],
     ] }] },
-  { label: 'People', href: '/people/', image: '/assets/img/menu/people.jpg',
+  { label: 'People', href: '/people/',
     groups: [
       { title: 'The lab', links: [
         ['Principal Investigator', '/people/#principal-investigator'],
@@ -37,7 +37,7 @@ const NAV = [
         ['Join the lab', '/contact/#join'],
       ] },
     ] },
-  { label: 'Publications', href: '/publications/', image: '/assets/img/menu/publications.jpg',
+  { label: 'Publications', href: '/publications/',
     groups: [
       { title: 'Papers', links: [
         ['All publications', '/publications/'],
@@ -50,7 +50,7 @@ const NAV = [
       ['VirtualPNN', '/software/'],
       ['All repositories on GitHub', 'https://github.com/hong-lab-dartmouth', true],
     ] }] },
-  { label: 'Gallery', href: '/gallery/', image: '/assets/img/menu/gallery.jpg',
+  { label: 'Gallery', href: '/gallery/',
     groups: [{ links: [
       ['Mosaic', '/gallery/#mosaic'],
       ['Timeline', '/gallery/#timeline'],
@@ -65,9 +65,7 @@ const NAV = [
 // Marks the link for the current section so the nav shows where you are.
 const isCurrent = (href) => location.pathname.startsWith(href);
 
-// The sheet's contents for one item. Its picture is only fetched the
-// first time the sheet shows it (data-src), so pages do not pay for
-// pictures nobody opens.
+// The sheet's contents for one item.
 const navPanel = (item, i) => `
   <div class="nav-panel" id="nav-panel-${i}">
     <div class="nav-panel-inner">
@@ -79,7 +77,6 @@ const navPanel = (item, i) => `
               `<li><a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${text}${external ? ' <span aria-hidden="true">&#8599;</span>' : ''}</a></li>`).join('')}</ul>
           </div>`).join('')}
       </div>
-      ${item.image ? `<a class="nav-panel-image" href="${item.href}" tabindex="-1" aria-hidden="true"><img data-src="${item.image}" alt="" width="880" height="400"></a>` : ''}
     </div>
   </div>`;
 
@@ -133,8 +130,8 @@ customElements.define('site-header', class extends HTMLElement {
 
 
     /* The menu's sheet (wide screens with a mouse). Pointing at an item
-       rolls a frosted sheet down from the bar with that section's links
-       and picture; the other items fall back. Moving along the bar keeps
+       rolls a frosted sheet down from the bar with that section's links;
+       the other items fall back. Moving along the bar keeps
        the one sheet open: it changes height to fit while its contents
        swap. Leaving the bar and the sheet rolls it back up. Focus opens
        it too, so the links in it can be reached by keyboard; Escape
@@ -151,7 +148,6 @@ customElements.define('site-header', class extends HTMLElement {
       clearTimeout(opening);
       if (active === li) return;
       const panel = li.querySelector('.nav-panel');
-      panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
       // The links go straight under the word being pointed at, so the
       // pointer only has to drop down (kept inside the page frame).
       const links = panel.querySelector('.nav-panel-links');
@@ -292,38 +288,37 @@ customElements.define('site-footer', class extends HTMLElement {
     this.innerHTML = `
       <footer class="site-footer">
         <div class="footer-inner">
+          <div class="footer-main">
 
-          <div class="footer-brand">
-            <a class="footer-geisel" href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener"
-               aria-label="Dartmouth Geisel School of Medicine">
-              <img src="/assets/logos/geisel-sm.png" width="645" height="220" loading="lazy"
-                   alt="Dartmouth Geisel School of Medicine">
-            </a>
+            <div class="footer-brand">
+              <p class="footer-name"><a href="/">Hong Lab</a></p>
+              <p class="footer-tagline">neurosurgical systems biology</p>
+            </div>
+
+            <nav class="footer-col" aria-label="Footer navigation">
+              <h2>Explore</h2>
+              <ul>${footerItems()}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
+            </nav>
+
+            <div class="footer-col footer-contact">
+              <h2>Contact</h2>
+              <p class="footer-pi">Jennifer Hong, MD</p>
+              <p class="footer-role">Principal Investigator</p>
+              <a class="email" href="/contact/" data-user="Jennifer.Hong" data-domain="Dartmouth.edu">Jennifer.Hong (at) Dartmouth.edu</a>
+              <p class="footer-address">Vail Basic Sciences Building<br>74 College St<br>Hanover, NH 03755</p>
+            </div>
+
           </div>
 
-          <nav class="footer-col" aria-label="Footer navigation">
-            <h2>Explore</h2>
-            <ul>${footerItems()}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
-          </nav>
-
-          <nav class="footer-col" aria-label="Affiliations">
-            <h2>Affiliations</h2>
-            <ul>
-              <li><a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener">Geisel School of Medicine</a></li>
-              <li><a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener">Center for Quantitative Biology</a></li>
-              <li><a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener">Integrative Neuroscience (IND)</a></li>
-              <li><a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener">Dartmouth Health</a></li>
-            </ul>
-          </nav>
-
-          <div class="footer-col footer-contact">
-            <h2>Contact</h2>
-            <p class="footer-pi">Jennifer Hong, MD</p>
-            <p class="footer-role">Principal Investigator</p>
-            <a class="email" href="/contact/" data-user="Jennifer.Hong" data-domain="Dartmouth.edu">Jennifer.Hong (at) Dartmouth.edu</a>
-            <p class="footer-address">Vail Basic Sciences Building<br>74 College St<br>Hanover, NH 03755</p>
+          <div class="footer-base">
+            <div class="footer-logos" role="group" aria-label="Affiliations">
+              <a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/geisel-sm.png" alt="" width="645" height="220" loading="lazy"></a>
+              <a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener" aria-label="Center for Quantitative Biology"><img src="/assets/logos/cqb.png?v=20261006" alt="" width="493" height="298" loading="lazy"></a>
+              <a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener" aria-label="Integrative Neuroscience at Dartmouth"><img src="/assets/logos/ind-sm.png" alt="" width="194" height="220" loading="lazy"></a>
+              <a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener" aria-label="Dartmouth Health"><img src="/assets/logos/dartmouth-health.png?v=20261006" alt="" width="450" height="127" loading="lazy"></a>
+            </div>
+            <p class="footer-copy">&copy; ${YEAR} Hong Lab, Geisel School of Medicine at Dartmouth</p>
           </div>
-
         </div>
       </footer>`;
   }
