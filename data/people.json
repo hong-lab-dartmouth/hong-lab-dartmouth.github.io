@@ -140,6 +140,11 @@
                     "linkedin": "https://www.linkedin.com/in/alanna-polyak-11a026322/",
                     "name": "Alanna Polyak",
                     "description": "I am an undergraduate student in the class of 2028 studying Biological Sciences and Chemistry. I work in the Hong lab as a Stamps Scholar, with a long-term project focused on applications of planarian stem cell regeneration through cross-species studies and computational approaches. I am also involved in various advocacy groups across campus and have enjoyed doing research since high school."
+                },
+                {
+                    "image": "../assets/img/people/Alan Kim.jpg",
+                    "name": "Alan M. Kim",
+                    "description": "I am an undergraduate student in the Class of 2030 at Dartmouth College studying Biology and Neuroscience. My research background focuses on neurodegenerative diseases and differential diagnosis leveraging neuroimaging. In the Hong Lab, I am currently involved in a project modeling specialized stains of perineuronal nets from human and mouse brain tissue slides. In my free time, I like hiking with friends, illustrating, and playing for Dartmouth’s club ice hockey team."
                 }
             ]
         },

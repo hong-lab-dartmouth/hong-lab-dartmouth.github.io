@@ -1906,18 +1906,19 @@ body.homepage .hero-media img {
 
 /* ---- Mosaic (default) ----
    Column widths follow from one row height r so each photo keeps its
-   shape with no crop: the lead spans three rows at 4:3, the stack
-   beside it is three 4:3 tiles, the portrait spans two rows at 3:4,
-   and the title takes the cell above it. Width = 6.8333r + 5.4167g,
-   so r comes from the room's inner width, and never taller than the
-   first screen: the smaller of the width-led and height-led row sizes
-   wins, centred when height does. */
+   shape: the lead spans three rows at 4:3, the stack beside it is three
+   4:3 tiles, each portrait spans two rows at 3:4, and the title takes
+   the cell above the last. (Only the Pumpkin Derby pumpkin, in the cell
+   above its portrait, is trimmed a little to fit.) Width =
+   8.3333r + 7.1667g, so r comes from the room's inner width, and never
+   taller than the first screen: the smaller of the width-led and
+   height-led row sizes wins, centred when height does. */
 .gallery-stream {
     --g: 1.25rem;
     --rows: 3;
-    --w-coef: 6.8333;
-    --g-coef: 5.4167;
-    --span: 94cqw;
+    --w-coef: 8.3333;
+    --g-coef: 7.1667;
+    --span: 100cqw;
     --r: min(calc((var(--span) - var(--g-coef) * var(--g)) / var(--w-coef)),
              calc((100svh - var(--header-h) - 8.5rem - (var(--rows) - 1) * var(--g)) / var(--rows)));
     display: grid;
@@ -1925,32 +1926,39 @@ body.homepage .hero-media img {
     grid-template-columns:
         calc(4 * var(--r) + 2.6667 * var(--g))
         calc(1.3333 * var(--r))
+        calc(1.5 * var(--r) + 0.75 * var(--g))
         calc(1.5 * var(--r) + 0.75 * var(--g));
     grid-template-rows: repeat(3, var(--r));
     grid-template-areas:
-        "lead second title"
-        "lead dinner conf"
-        "lead derby  conf";
+        "lead second pumpkin26 title"
+        "lead dinner derby26   conf"
+        "lead derby  derby26   conf";
     gap: var(--g);
 }
 
-/* Wide, short windows (large and ultrawide monitors): height, not
-   width, limits the mosaic, so two rows use the screen far better.
-   Width = 6.8333r + 5.0833g. */
-@media (min-aspect-ratio: 2 / 1) and (min-width: 901px) {
+/* Very wide, short windows: height, not width, limits the mosaic, so
+   two rows use the screen far better, with the title in a column of
+   its own. Width = 9.9333r + 7.8333g. */
+@media (min-aspect-ratio: 13 / 4) and (min-width: 901px) {
     .gallery-stream {
         --rows: 2;
-        --g-coef: 5.0833;
-        --span: 100cqw;
+        --w-coef: 9.9333;
+        --g-coef: 7.8333;
         grid-template-columns:
             calc(2.6667 * var(--r) + 1.3333 * var(--g))
             calc(1.3333 * var(--r))
             calc(1.3333 * var(--r))
-            calc(1.5 * var(--r) + 0.75 * var(--g));
+            calc(1.5 * var(--r) + 0.75 * var(--g))
+            calc(1.5 * var(--r) + 0.75 * var(--g))
+            calc(1.6 * var(--r));
         grid-template-rows: repeat(2, var(--r));
         grid-template-areas:
-            "lead second title conf"
-            "lead dinner derby conf";
+            "lead second derby     derby26 conf title"
+            "lead dinner pumpkin26 derby26 conf title";
+    }
+
+    .gallery-title {
+        align-self: start;
     }
 }
 
@@ -1961,7 +1969,15 @@ body.homepage .hero-media img {
 }
 
 .gallery-title .page-heading { font-size: clamp(2rem, 2.9cqw, 3.25rem); }
-.gallery-title .page-desc { margin-top: 0.5rem; }
+
+/* The description is dropped when the title's cell (one row, r tall) is
+   too short for it: the max-height is zero below 10.5rem and ample above. */
+.gallery-title .page-desc {
+    margin-top: 0.5rem;
+    line-height: 1.45;
+    max-height: clamp(0px, calc((var(--r) - 10.5rem) * 999), 12rem);
+    overflow: hidden;
+}
 
 .tl-year { display: none; }
 
@@ -1982,6 +1998,8 @@ body.homepage .hero-media img {
 .tile-dinner img { grid-area: dinner; }
 .tile-derby img  { grid-area: derby; }
 .tile-conf img   { grid-area: conf; }
+.tile-derby26-group   { grid-area: derby26; }
+.tile-derby26-pumpkin { grid-area: pumpkin26; }
 
 /* Captions sit over the foot of their photo (an event's over its lead)
    and come up with the lift. */
@@ -2004,6 +2022,7 @@ body.homepage .hero-media img {
 .tile-dinner figcaption { grid-area: dinner; }
 .tile-derby figcaption  { grid-area: derby; }
 .tile-conf figcaption   { grid-area: conf; }
+.tile-derby26 figcaption { grid-area: derby26; }
 
 .gallery-item:hover figcaption,
 .gallery-item:focus-within figcaption {
@@ -2020,6 +2039,10 @@ body.homepage .hero-media img {
 
     .gallery-title {
         padding: 0 0 2rem;
+    }
+
+    .gallery-title .page-desc {
+        max-height: none;
     }
 
     .gallery-item {
@@ -2042,7 +2065,8 @@ body.homepage .hero-media img {
         aspect-ratio: 4 / 3;
     }
 
-    .tile-conf img {
+    .tile-conf img,
+    .gallery-item .tile-portrait {
         aspect-ratio: 3 / 4;
     }
 
@@ -2117,6 +2141,10 @@ body.homepage .hero-media img {
     font-size: clamp(2.25rem, 4.2vw, 3.375rem);
 }
 
+:root[data-gallery-view="timeline"] .gallery-title .page-desc {
+    max-height: none;
+}
+
 /* Year markers sit on the line, masking it. */
 :root[data-gallery-view="timeline"] .tl-year {
     position: relative;
@@ -2187,13 +2215,15 @@ body.homepage .hero-media img {
     aspect-ratio: 4 / 3;
 }
 
-:root[data-gallery-view="timeline"] .tile-conf img {
+:root[data-gallery-view="timeline"] .tile-conf img,
+:root[data-gallery-view="timeline"] .gallery-item .tile-portrait {
     width: 66%;
     aspect-ratio: 3 / 4;
     margin-left: auto;
 }
 
-:root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-conf img {
+:root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-conf img,
+:root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-portrait {
     margin-left: 0;
 }
 
@@ -2290,7 +2320,9 @@ body.homepage .hero-media img {
     }
 
     :root[data-gallery-view="timeline"] .tile-conf img,
-    :root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-conf img {
+    :root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-conf img,
+    :root[data-gallery-view="timeline"] .gallery-item .tile-portrait,
+    :root[data-gallery-view="timeline"] .tl-entry:nth-child(even of .tl-entry) .tile-portrait {
         width: 100%;
         margin: 0;
     }
