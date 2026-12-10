@@ -17,16 +17,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://honglab.bio/assets/img/og.jpg">
   <link rel="canonical" href="https://honglab.bio/gallery/">
-  <!-- The first big photo on screen: the mosaic's lead on wide screens, the newest event's portrait on narrow ones. -->
-  <link rel="preload" as="image" href="../assets/img/gallery/pumpkinPatch2026.jpg" imagesrcset="../assets/img/gallery/sm/pumpkinPatch2026.jpg 960w, ../assets/img/gallery/pumpkinPatch2026.jpg 1600w" imagesizes="56vw" media="(min-width: 901px)" fetchpriority="high">
+  <!-- The first photo on screen: the top-left of the mosaic on wide screens, the newest event's portrait on narrow ones. -->
+  <link rel="preload" as="image" href="../assets/img/gallery/pumpkinPatch2026.jpg" imagesrcset="../assets/img/gallery/sm/pumpkinPatch2026.jpg 960w, ../assets/img/gallery/pumpkinPatch2026.jpg 1600w" imagesizes="25vw" media="(min-width: 901px)" fetchpriority="high">
   <link rel="preload" as="image" href="../assets/img/gallery/pumpkinDerby2026.jpg" imagesrcset="../assets/img/gallery/sm/pumpkinDerby2026.jpg 760w, ../assets/img/gallery/pumpkinDerby2026.jpg 1200w" imagesizes="50vw" media="(max-width: 900px)" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/eb-garamond-latin.woff2" crossorigin>
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"></noscript>
-  <link rel="stylesheet" href="../css/style.css?v=20261211">
-  <script src="../js/components.js?v=20261211"></script>
+  <link rel="stylesheet" href="../css/style.css?v=20261212">
+  <script src="../js/components.js?v=20261212"></script>
   <link rel="icon" type="image/png" href="../assets/favicon.png?v=20261006">
   <script>
     // The chosen view (Gallery or Timeline), applied before first paint.
@@ -43,8 +43,9 @@
     <section class="gallery-room">
       <div class="gallery-inner">
 
-        <!-- One set of events serves two views: the mosaic (every photo at
-             its own shape) and the timeline (newest first down the middle).
+        <!-- One set of events serves two views: the mosaic (two even rows,
+             no photo larger than the rest) and the timeline (newest first
+             down the middle).
              An event's photos all sit in its .gallery-media: each opens on
              its own and the viewer pages through the rest. data-caption is
              what the homepage slideshow says. -->
@@ -65,8 +66,8 @@
 
           <figure class="gallery-item gallery-pair tile-derby26 tl-entry" data-caption="Pumpkin Derby 2026">
             <div class="gallery-media">
-              <img class="tile-derby26-group tile-portrait" src="../assets/img/gallery/pumpkinDerby2026.jpg" fetchpriority="high" srcset="../assets/img/gallery/sm/pumpkinDerby2026.jpg 760w, ../assets/img/gallery/pumpkinDerby2026.jpg 1200w" sizes="(max-width: 900px) 50vw, 16vw" alt="Three lab members smiling at the Pumpkin Derby, holding a pumpkin drawn with a neuron and a syringe" style="object-position: 50% 28%">
-              <img class="tile-second tile-derby26-pumpkin" src="../assets/img/gallery/pumpkinDerby2026Pumpkin.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinDerby2026Pumpkin.jpg 960w, ../assets/img/gallery/pumpkinDerby2026Pumpkin.jpg 1600w" sizes="(max-width: 900px) 50vw, 14vw" alt="The lab's Pumpkin Derby pumpkin, drawn with a mouse and a neuron">
+              <img class="tile-derby26-group tile-portrait" src="../assets/img/gallery/pumpkinDerby2026.jpg" fetchpriority="high" srcset="../assets/img/gallery/sm/pumpkinDerby2026.jpg 760w, ../assets/img/gallery/pumpkinDerby2026.jpg 1200w" sizes="(max-width: 900px) 50vw, 14vw" alt="Three lab members smiling at the Pumpkin Derby, holding a pumpkin drawn with a neuron and a syringe" style="object-position: 50% 28%">
+              <img class="tile-second tile-derby26-pumpkin" src="../assets/img/gallery/pumpkinDerby2026Pumpkin.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinDerby2026Pumpkin.jpg 960w, ../assets/img/gallery/pumpkinDerby2026Pumpkin.jpg 1600w" sizes="(max-width: 900px) 50vw, 25vw" alt="The lab's Pumpkin Derby pumpkin, drawn with a mouse and a neuron">
             </div>
             <figcaption>
               <span class="gallery-caption">Pumpkin Derby</span>
@@ -76,8 +77,8 @@
 
           <figure class="gallery-item gallery-pair gallery-feature tl-entry" data-caption="Corn maze and pumpkin patch, fall 2026">
             <div class="gallery-media">
-              <img class="tile-lead" src="../assets/img/gallery/pumpkinPatch2026.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinPatch2026.jpg 960w, ../assets/img/gallery/pumpkinPatch2026.jpg 1600w" sizes="(max-width: 900px) 50vw, 56vw" alt="Five lab members in a sunny pumpkin patch, holding pumpkins and ears of corn">
-              <img class="tile-second" src="../assets/img/gallery/cornMaze2026.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/cornMaze2026.jpg 960w, ../assets/img/gallery/cornMaze2026.jpg 1600w" sizes="(max-width: 900px) 50vw, 14vw" alt="Lab members smiling in a corn maze, holding cups of cider">
+              <img class="tile-lead" src="../assets/img/gallery/pumpkinPatch2026.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinPatch2026.jpg 960w, ../assets/img/gallery/pumpkinPatch2026.jpg 1600w" sizes="(max-width: 900px) 50vw, 25vw" alt="Five lab members in a sunny pumpkin patch, holding pumpkins and ears of corn">
+              <img class="tile-second" src="../assets/img/gallery/cornMaze2026.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/cornMaze2026.jpg 960w, ../assets/img/gallery/cornMaze2026.jpg 1600w" sizes="(max-width: 900px) 50vw, 25vw" alt="Lab members smiling in a corn maze, holding cups of cider">
             </div>
             <figcaption>
               <span class="gallery-caption">Corn maze and pumpkin patch</span>
@@ -86,7 +87,7 @@
           </figure>
 
           <figure class="gallery-item tile-conf tl-entry" data-caption="Montreal Neurological Institute, EAEEG conference 2026">
-            <div class="gallery-media"><img src="../assets/img/gallery/conference.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/conference.jpg 760w, ../assets/img/gallery/conference.jpg 1200w" sizes="(max-width: 900px) 50vw, 16vw" alt="Lab members at the EAEEG conference, Montreal Neurological Institute, 2026"></div>
+            <div class="gallery-media"><img src="../assets/img/gallery/conference.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/conference.jpg 760w, ../assets/img/gallery/conference.jpg 1200w" sizes="(max-width: 900px) 50vw, 14vw" alt="Lab members at the EAEEG conference, Montreal Neurological Institute, 2026"></div>
             <figcaption>
               <span class="gallery-caption">EAEEG conference</span>
               <span class="gallery-meta">Montreal Neurological Institute, 2026</span>
@@ -96,7 +97,7 @@
           <div class="tl-year"><span>2025</span></div>
 
           <figure class="gallery-item tile-dinner tl-entry" data-caption="Lab dinner 2025">
-            <div class="gallery-media"><img src="../assets/img/gallery/labDinner.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/labDinner.jpg 960w, ../assets/img/gallery/labDinner.jpg 1600w" sizes="(max-width: 900px) 50vw, 14vw" alt="Lab members around a table at a lab dinner, 2025"></div>
+            <div class="gallery-media"><img src="../assets/img/gallery/labDinner.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/labDinner.jpg 960w, ../assets/img/gallery/labDinner.jpg 1600w" sizes="(max-width: 900px) 50vw, 25vw" alt="Lab members around a table at a lab dinner, 2025"></div>
             <figcaption>
               <span class="gallery-caption">Lab dinner</span>
               <span class="gallery-meta">2025</span>
@@ -104,7 +105,7 @@
           </figure>
 
           <figure class="gallery-item tile-derby tl-entry" data-caption="Pumpkin Derby 2025">
-            <div class="gallery-media"><img src="../assets/img/gallery/pumpkinDerby.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinDerby.jpg 960w, ../assets/img/gallery/pumpkinDerby.jpg 1600w" sizes="(max-width: 900px) 100vw, 14vw" alt="Pumpkin Derby 2025"></div>
+            <div class="gallery-media"><img src="../assets/img/gallery/pumpkinDerby.jpg" loading="lazy" decoding="async" srcset="../assets/img/gallery/sm/pumpkinDerby.jpg 960w, ../assets/img/gallery/pumpkinDerby.jpg 1600w" sizes="(max-width: 900px) 50vw, 25vw" alt="Lab members at the 2025 Pumpkin Derby, holding a pumpkin painted as a brain"></div>
             <figcaption>
               <span class="gallery-caption">Pumpkin Derby</span>
               <span class="gallery-meta">2025</span>
@@ -139,6 +140,6 @@
 
   <site-footer></site-footer>
 
-  <script src="../js/gallery.js?v=20261211"></script>
+  <script src="../js/gallery.js?v=20261212"></script>
 </body>
 </html>

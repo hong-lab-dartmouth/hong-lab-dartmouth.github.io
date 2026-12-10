@@ -1,62 +1,75 @@
+/* =========================
+   Research tiles
+   Choosing a tile opens that area's description under the row (and
+   closes it again); one is open at a time. The row's height eases open
+   in CSS; a description is only hidden once it has finished closing.
+========================= */
+
 document.addEventListener('DOMContentLoaded', () => {
-    /* =========================
-       Research index
-       The first area is selected on load. Pointing at an area (hover,
-       keyboard focus or tap) crossfades its description in, and the pill
-       on the line glides to it; the last one stays shown so it can be
-       read. The pill moves by transform at the display's full frame rate.
-    ========================= */
+    const tiles = Array.from(document.querySelectorAll('.research-tile'));
+    const detail = document.querySelector('.research-detail');
+    if (!tiles.length || !detail) return;
 
-    const list = document.querySelector('.research-list');
-    if (!list) return;
+    const panelOf = (tile) => document.getElementById(tile.getAttribute('aria-controls'));
+    let closing = 0;
 
-    const tabs = Array.from(list.querySelectorAll('.research-tab'));
-    const panels = Array.from(document.querySelectorAll('.research-area'));
-
-    const marker = document.createElement('span');
-    marker.className = 'research-marker';
-    marker.setAttribute('aria-hidden', 'true');
-    list.appendChild(marker);
-
-    let current = null;
-
-    function place() {
-        if (!current) return;
-        // A fixed-size pill, centred over the selected label.
-        marker.style.transform = `translateX(${current.offsetLeft + current.offsetWidth / 2 - marker.offsetWidth / 2}px)`;
+    function close() {
+        tiles.forEach((t) => t.setAttribute('aria-expanded', 'false'));
+        detail.classList.remove('is-open');
+        clearTimeout(closing);
+        closing = setTimeout(() => tiles.forEach((t) => { panelOf(t).hidden = true; }), 460);
     }
 
-    function show(tab) {
-        if (tab === current) return;
-        current = tab;
-        const target = document.getElementById(tab.getAttribute('aria-controls'));
-
-        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
-        panels.forEach((p) => p.classList.toggle('is-active', p === target));
-        place();
+    function open(tile) {
+        clearTimeout(closing);
+        tiles.forEach((t) => {
+            t.setAttribute('aria-expanded', String(t === tile));
+            panelOf(t).hidden = t !== tile;
+        });
+        detail.classList.add('is-open');
+        // Bring the text into view if it opened below the window's edge.
+        setTimeout(() => {
+            const r = detail.getBoundingClientRect();
+            if (r.bottom > window.innerHeight) detail.scrollIntoView({ block: 'end', behavior: 'smooth' });
+        }, 470);
     }
 
-    tabs.forEach((tab) => {
-        tab.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(tab); });
-        tab.addEventListener('focus', () => show(tab));
-        tab.addEventListener('click', () => {
-            show(tab);
-            // Narrow screens: keep the tapped area in view if the row scrolls.
-            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    tiles.forEach((tile) => {
+        tile.addEventListener('click', () => {
+            if (tile.getAttribute('aria-expanded') === 'true') close();
+            else open(tile);
         });
     });
+});
 
-    // Place the default without animating, once fonts have set the widths.
-    const init = () => {
-        marker.style.transition = 'none';
-        show(tabs[0]);
-        place();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-            marker.style.transition = '';
-        }));
-    };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(init);
-    window.addEventListener('resize', place);
+/* =========================
+   The lab's faces
+   Small portraits from data/people.json beside "Meet the team": the PI,
+   then everyone in the order of the People page. CSS shows as many as
+   fit on one line.
+========================= */
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const row = document.getElementById('home-faces');
+    if (!row) return;
+    try {
+        const res = await fetch('/data/people.json');
+        if (!res.ok) return;
+        const data = await res.json();
+        const order = ['PhD Students', 'Medical Students', 'Undergraduate Students'];
+        const sections = (data.sections || []).filter((s) => !/alumni/i.test(s.title))
+            .sort((a, b) => (order.indexOf(a.title) + 1 || 99) - (order.indexOf(b.title) + 1 || 99));
+        const people = [data.labDirector, ...sections.flatMap((s) => s.people || [])]
+            .filter((p) => p && p.image && !/placeholder/.test(p.image));
+        people.forEach((p) => {
+            const img = new Image(80, 80);
+            img.alt = '';
+            img.decoding = 'async';
+            img.src = p.image.replace(/^\.\.\//, '/').replace(/\/people\/([^/]+)\.\w+$/, '/people/xs/$1.jpg');
+            img.addEventListener('error', () => img.remove());
+            row.appendChild(img);
+        });
+    } catch (e) { /* the links beside the row still work */ }
 });
 
 /* =========================
@@ -90,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
         box.style.clipPath = `inset(${vert.toFixed(1)}px ${side.toFixed(1)}px round ${(e * rem).toFixed(1)}px)`;
         // The header's frosted bar keeps to the same sides as the panel beneath it.
         document.documentElement.style.setProperty('--hero-inset', `${side.toFixed(1)}px`);
+        // The photo credit and scroll cue ride up with the panel's bottom edge.
+        box.style.setProperty('--hero-inset-y', `${vert.toFixed(1)}px`);
         img.style.transform = `scale(${(1 + 0.07 * e).toFixed(4)})`;
     };
     const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
