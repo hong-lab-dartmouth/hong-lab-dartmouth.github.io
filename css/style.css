@@ -210,12 +210,6 @@ a:hover {
 }
 
 
-/* An email address written spam-safe ("name (at) domain"); choosing it
-   opens a message to the real one (components.js). */
-.email {
-    cursor: pointer;
-}
-
 /* Hidden on screen, still read by screen readers. */
 .visually-hidden {
     position: absolute;
@@ -738,7 +732,7 @@ body.homepage .hero-media img {
 
 .hero-affiliations a {
     display: inline-flex;
-    opacity: 0.95;
+    opacity: 0.82;                 /* brightens under the pointer */
     transition: opacity 0.2s ease;
 }
 
@@ -911,8 +905,9 @@ body.homepage .hero-media img {
     overflow: hidden;
 }
 
+/* Under the pointer the row eases back a little, like the site's other links. */
 .home-faces:hover {
-    opacity: 1;
+    opacity: 0.8;
 }
 
 .home-faces img {
@@ -4190,12 +4185,26 @@ body.homepage .hero-media img {
    from scale.com, whose feel this site follows: a change of colour or
    ground takes 0.15s on a standard ease; things that move or lift (a
    page, a photo, an arrow) take 0.3s and ease out; opacity takes 0.2s.
-   The pointer stays an arrow over the menu and over controls (set where
-   those are styled); only links take the hand.
+   The pointer stays an arrow everywhere (the rule just below): every
+   link and control answers the pointer in its own way, a change of
+   colour, an underline, a lift or a drawing-in, so the hand is not
+   needed to say that something can be chosen. Text fields keep the
+   text cursor.
    Movement that is not feedback keeps its own timing: the photo
    slideshow's crossfade, the phone menu dropping in, a portrait easing
    in as it loads, the bio and the photo viewer opening.
 ========================= */
+
+a, a *,
+button, button *,
+summary, select, label {
+    cursor: default;
+}
+
+input[type="search"],
+input[type="text"] {
+    cursor: text;
+}
 
 a, a *, a::before, a::after,
 button, button *, button::before, button::after,
