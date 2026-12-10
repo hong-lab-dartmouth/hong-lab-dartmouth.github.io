@@ -385,9 +385,9 @@ body.homepage .hero-media img {
     padding: 0;
 }
 
-/* The menu: quiet words; the one being pointed at lights up at once (a
-   soft block behind it, the word at full strength), and the current
-   page's word sits at full strength. The pointer stays an arrow. */
+/* The menu: quiet words; the one being pointed at lights up (a soft
+   block behind it, the word at full strength), and the current page's
+   word sits at full strength. The pointer stays an arrow. */
 .main-nav a {
     display: inline-block;
     padding: 0.5rem 0.875rem;
@@ -1559,8 +1559,8 @@ body.homepage .hero-media img {
     flex: none;
     display: grid;
     place-items: center;
-    width: 5.25rem;
-    height: 5.25rem;
+    width: 5.5rem;
+    height: 5.5rem;
     box-sizing: border-box;
     padding: 0.5rem;
     border-radius: 50%;
@@ -1575,7 +1575,7 @@ body.homepage .hero-media img {
 
 /* A journal with a logo on file shows it on a white disc instead. */
 .pub-badge.has-logo {
-    padding: 0.8125rem;
+    padding: 0.5625rem;
     background: #ffffff;
     box-shadow: inset 0 0 0 1px rgba(30, 20, 40, 0.14);
 }
@@ -3729,11 +3729,13 @@ body.homepage .hero-media img {
 }
 
 /* =========================
-   Instant feedback
-   Pointing at anything changes it at once: links, buttons, rows, cards
-   and photos have no easing in or out on hover, focus or press. The
-   pointer stays an arrow over the menu and over controls (the rules
-   above set that); only links take the hand.
+   Feedback timing
+   One set of timings for everything that answers the pointer, taken
+   from scale.com, whose feel this site follows: a change of colour or
+   ground takes 0.15s on a standard ease; things that move or lift (a
+   page, a photo, an arrow) take 0.3s and ease out; opacity takes 0.2s.
+   The pointer stays an arrow over the menu and over controls (set where
+   those are styled); only links take the hand.
    Movement that is not feedback keeps its own timing: the photo
    slideshow's crossfade, the phone menu dropping in, a portrait easing
    in as it loads, the bio and the photo viewer opening.
@@ -3745,11 +3747,23 @@ summary, summary::before, select, input,
 .pub-item, .pub-search,
 .research-link, .research-link *,
 .person-card *, .person-photo::after,
-.paper-card *,
-.gallery-item img, .gallery-item figcaption, .gallery-item figcaption *,
 .tool-card *,
 .home-faces img {
-    transition-duration: 0s !important;
+    transition-duration: 0.15s !important;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-delay: 0s !important;
+}
+
+.paper-card .paper-page,
+.gallery-item img,
+.gallery-item figcaption,
+.text-link span,
+.section-link span,
+.lab-life-more span,
+.hero-cue,
+.collaborator-link::after {
+    transition-duration: 0.3s !important;
+    transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
     transition-delay: 0s !important;
 }
 

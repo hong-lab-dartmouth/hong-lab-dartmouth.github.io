@@ -1,5 +1,5 @@
 {
-  "_note": "Journal logos shown in the round badges on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. These files are from Wikimedia Commons; each entry records its source and licence. Logos are trademarks of their owners.",
+  "_note": "Journal logos shown in the round badges on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published.",
   "logos": {
     "PLOS Digit Health": {
       "file": "assets/logos/journals/plos.svg",
@@ -24,6 +24,42 @@
       "source": "https://commons.wikimedia.org/wiki/File:IEEE_logo.svg",
       "licence": "Public domain",
       "mark": "publisher family"
+    },
+    "J Neurosurg": {
+      "file": "assets/logos/journals/jns.png",
+      "source": "https://thejns.org/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal"
+    },
+    "J Neurosurg Case Lessons": {
+      "file": "assets/logos/journals/jns-case-lessons.png",
+      "source": "https://thejns.org/caselessons",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal"
+    },
+    "eNeuro": {
+      "file": "assets/logos/journals/eneuro.png",
+      "source": "https://www.eneuro.org/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal"
+    },
+    "Front Neuroanat": {
+      "file": "assets/logos/journals/frontiers.png",
+      "source": "https://www.frontiersin.org/journals/neuroanatomy",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "publisher family"
+    },
+    "Res Sq": {
+      "file": "assets/logos/journals/research-square.svg",
+      "source": "https://www.researchsquare.com/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal"
+    },
+    "Surg Neurol Int": {
+      "file": "assets/logos/journals/sni.png",
+      "source": "https://surgicalneurologyint.com/",
+      "licence": "From the journal's own site; trademark of its owner",
+      "mark": "journal (the square emblem from its wordmark)"
     }
   }
 }
