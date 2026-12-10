@@ -15,6 +15,8 @@
   const lbPrev = document.getElementById('lightbox-prev');
   const lbNext = document.getElementById('lightbox-next');
 
+  const behind = () => document.querySelectorAll('site-header, main, site-footer');
+
   let photos = [];
   let index = 0;
   let caption = '';
@@ -64,10 +66,11 @@
 
     lbImg.removeAttribute('src');
     show(start || 0);
-    opener = document.activeElement;
+    opener = fig.querySelectorAll('.gallery-media img')[start || 0] || document.activeElement;
     lightbox.classList.add('open');
     lightbox.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    behind().forEach((el) => { el.inert = true; });   // the page behind is out of reach while the viewer is open
     lbClose.focus();
   }
 
@@ -75,6 +78,7 @@
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    behind().forEach((el) => { el.inert = false; });
     // The photo stays put while the viewer fades out; open() clears it next time.
     if (opener && opener.focus) opener.focus();
   }
@@ -88,9 +92,11 @@
       if (getComputedStyle(img).display === 'none') return;   // reached in the viewer only
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
+      // The label keeps the photo's own description, which a bare "Open photo" would replace.
+      const what = img.alt ? `${label}. ${img.alt}` : label;
       img.setAttribute('aria-label', imgs.length > 1
-        ? `Open photo ${n + 1} of ${imgs.length}: ${label}`
-        : `Open photo: ${label}`);
+        ? `Open photo ${n + 1} of ${imgs.length}: ${what}`
+        : `Open photo: ${what}`);
       img.addEventListener('click', () => open(fig, n));
       img.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig, n); }

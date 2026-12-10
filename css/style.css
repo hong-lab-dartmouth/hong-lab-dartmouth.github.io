@@ -1,5 +1,44 @@
-/* Fonts are linked from each page's <head> (EB Garamond from Google Fonts,
-   Satoshi from Fontshare) so they start loading alongside this file. */
+/* Fonts. The serif, EB Garamond (SIL Open Font License, see
+   assets/fonts/OFL.txt), is served from this site: one variable file
+   covers weights 400 to 500, with the extended-Latin files fetched only
+   if a page uses those characters. The sans, Satoshi, is linked from
+   each page's <head> through Fontshare, whose licence does not allow
+   hosting the files here. */
+@font-face {
+    font-family: "EB Garamond";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../assets/fonts/eb-garamond-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    font-style: normal;
+    font-weight: 400 500;
+    font-display: swap;
+    src: url("../assets/fonts/eb-garamond-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/fonts/eb-garamond-italic-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: "EB Garamond";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../assets/fonts/eb-garamond-italic-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 /* =========================
    Base
@@ -12,7 +51,7 @@
    empty margins. The height term stops it outgrowing short, wide
    windows (an ultrawide scales as if it were ~670px tall). */
 html {
-    font-size: clamp(16px, min(0.926vw, 2.4vh), 32px);
+    font-size: clamp(100%, min(0.926vw, 2.4vh), 200%);   /* 100% = the reader's own default size */
 }
 
 html, body {
@@ -61,7 +100,6 @@ site-footer {
     --text-soft: #3A3042;       /* long-form body text */
     --muted: #5C5366;           /* captions, secondary text, 6.6:1 */
     --line: rgba(30, 20, 40, 0.12);
-    --white: #ffffff;
 
     --ink: #1C0F2E;             /* dark panels (footer) */
     --hero-ink: #120624;        /* the deep purple of the nerve image's background */
@@ -71,8 +109,6 @@ site-footer {
     --accent-wash: #ECE9E4;     /* faint warm gray: full-width bands (top and footer) */
     --accent-bright: #3E8E88;   /* muted teal: footer rule and labels */
     --frame-line: #C9C4BC;      /* offset frames: subtle warm gray, a step darker than the band */
-
-    --panel-w: 42.5rem;           /* hero panel width */
 
     /* One frame for every section: header, hero, page content and footer
        share the same left/right edges at every width. */
@@ -103,8 +139,12 @@ body {
     flex-direction: column;
 }
 
+/* Every page fills at least the first screen, so the footer is always
+   something you scroll to, never a block sitting under short content. */
 main {
     flex: 1 0 auto;
+    box-sizing: border-box;
+    min-height: calc(100svh - var(--header-h));
 }
 
 h1, h2, h3, h4, h5, h6,
@@ -131,6 +171,31 @@ a:hover {
 .site-footer :focus-visible,
 .hero :focus-visible {
     outline-color: var(--accent-bright);
+}
+
+/* Over the image, the header's focus ring is white (violet vanishes on plum). */
+.site-header.is-over-hero :focus-visible {
+    outline-color: #ffffff;
+}
+
+/* Keyboard users can jump past the header: hidden until it takes focus. */
+.skip-link {
+    position: absolute;
+    top: 0;
+    left: var(--gutter);
+    z-index: 10;
+    padding: 0.625rem 1rem;
+    background: var(--text);
+    color: #ffffff;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transform: translateY(-130%);
+    transition: transform 0.2s ease;
+}
+
+.skip-link:focus {
+    opacity: 1;
+    transform: translateY(0.5rem);
 }
 
 /* Text selection in the brand violet. */
@@ -176,7 +241,7 @@ a:hover {
    scrolling down it slips up out of view; any scroll up brings it back
    (components.js toggles these classes). */
 .site-header.is-scrolled {
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.92);
     -webkit-backdrop-filter: saturate(160%) blur(0.875rem);
     backdrop-filter: saturate(160%) blur(0.875rem);
 }
@@ -212,7 +277,7 @@ a:hover {
    plum, so the nav never tangles with the lab name passing under it. */
 .site-header.is-over-hero.is-scrolled:not(.nav-open) {
     background: rgba(18, 6, 36, 0.72);
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+    border-bottom-color: transparent;
     -webkit-backdrop-filter: saturate(150%) blur(0.875rem);
     backdrop-filter: saturate(150%) blur(0.875rem);
 }
@@ -337,7 +402,7 @@ body.homepage .hero-media img {
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease, color 0.35s ease;
 }
 
 
@@ -422,22 +487,14 @@ body.homepage .hero-media img {
 }
 
 .header-affiliations .affil-geisel img {
-    height: 2.75rem;
-}
-
-.header-affiliations .affil-geisel img {
     height: 2.875rem;
 }
 
-.header-affiliations .affil-ind img { height: 2.25rem; }
-.header-affiliations .affil-dh img { height: 2rem; }
 
 @media (max-width: 560px) {
     .header-affiliations { gap: 1rem; }
     .header-affiliations img { height: 1.625rem; }
     .header-affiliations .affil-geisel img { height: 2.125rem; }
-    .header-affiliations .affil-ind img { height: 1.75rem; }
-    .header-affiliations .affil-dh img { height: 1.5625rem; }
 }
 
 /* Mobile menu toggle — hidden on desktop, shown via the mobile media query */
@@ -577,12 +634,6 @@ body.homepage .hero-media img {
     width: auto;
 }
 
-/* The header carries only the Geisel shield beside the lab name; the
-   full set of partner logos lives in the homepage banner and the footer. */
-.header-affiliations a:not(.affil-geisel) {
-    display: none;
-}
-
 .hero-credit {
     position: absolute;
     right: max(var(--gutter), calc((100% - var(--content-max)) / 2));
@@ -599,6 +650,44 @@ body.homepage .hero-media img {
 
 .hero-credit span {
     color: rgba(255, 255, 255, 0.6);
+}
+
+/* A quiet cue at the foot of the image that the page continues. */
+.hero-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 0.875rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -1.375rem;
+    color: rgba(255, 255, 255, 0.72);
+    transition: color 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero-cue:hover {
+    opacity: 1;
+    color: #ffffff;
+    transform: translateY(0.1875rem);
+}
+
+@media (max-width: 860px) {
+    .hero-cue {
+        display: none;               /* the shorter banner already shows what follows */
+    }
+}
+
+/* Phones: all four partner marks on one row. */
+@media (max-width: 480px) {
+    body.homepage .hero-affiliations {
+        gap: 0.75rem 1rem;
+    }
+
+    body.homepage .hero-affiliations img {
+        height: 1.75rem;
+    }
 }
 
 @media (max-width: 860px) {
@@ -640,29 +729,195 @@ body.homepage .hero-media img {
 }
 
 /* =========================
-   Homepage sections — below the banner the page is a column of sections
-   on the shared frame: the lab in one statement beside life in the lab,
-   the research areas set out in full, the newest papers, and how to
-   join. Hairlines carry the structure; nothing is boxed.
+   Homepage, under the banner — one dense screen on the shared frame.
+   Left: what the lab is, the research areas on one row (the selected
+   one's text below it) and how to join. Right: life in the lab and the
+   newest papers. Hairlines carry the structure; nothing is boxed.
 ========================= */
 
-.home-section {
+.home-front {
+    --tab-gap: clamp(1rem, 2.3vw, 2.125rem);
     width: min(var(--content-max), calc(100% - 2 * var(--gutter)));
-    margin: clamp(4rem, 8vw, 7rem) auto 0;
+    margin: 3.5rem auto clamp(3rem, 5vw, 4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: clamp(2.25rem, 5vw, 4.5rem);
+    align-items: start;
 }
 
-.home-section:last-of-type {
-    margin-bottom: clamp(4rem, 8vw, 7rem);
+.home-main,
+.home-side {
+    min-width: 0;
 }
 
-.section-heading {
-    margin: 0 0 clamp(1.25rem, 2.4vw, 2rem);
+/* The left column runs the full height of the right, with "Join the
+   lab" at its foot, so the two end level. */
+.home-front {
+    align-items: stretch;
+}
+
+.home-main {
+    display: flex;
+    flex-direction: column;
+}
+
+/* The lab in one statement: a serif standfirst. */
+.home-statement {
+    margin: -0.3em 0 0;              /* first line level with the photo's top edge */
     font-family: var(--font-serif);
-    font-size: clamp(1.875rem, 3vw, 2.5rem);
-    line-height: 1.1;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-size: clamp(1.375rem, 1.9vw, 1.625rem);
+    line-height: 1.42;
     color: var(--text);
+    text-wrap: pretty;
+}
+
+/* Research: the five areas as one row on a hairline, the selected one's
+   text below. A gray pill on the line marks the selection and glides to
+   whichever area is pointed at (or tapped). */
+.research {
+    margin: 2.125rem 0 2rem;
+}
+
+.research-list {
+    position: relative;
+    display: flex;
+    gap: var(--tab-gap);
+    border-top: 1px solid var(--frame-line);
+}
+
+.research-label,
+.research-tab {
+    position: relative;
+    flex: none;
+    margin: 0;
+    padding: 1rem 0 0;
+    white-space: nowrap;
+    font-family: var(--font-serif);
+    font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.3;
+}
+
+/* "Research" names the row; a short hairline sets it apart from the areas. */
+.research-label {
+    padding-right: var(--tab-gap);
+    color: var(--text);
+}
+
+.research-label::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0.3em;
+    width: 1px;
+    height: 0.9em;
+    background: var(--frame-line);
+}
+
+.research-tab {
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    color: var(--muted);
+    transition: color 0.2s ease;
+}
+
+.research-tab:hover,
+.research-tab[aria-pressed="true"] {
+    color: var(--accent-page);
+}
+
+/* The pill: a short rounded capsule on the line, like a myelin sheath.
+   home.js centres it over the selected label. */
+.research-marker {
+    position: absolute;
+    left: 0;
+    top: calc(-0.5px - 0.15625rem);  /* centred on the 1px line (the list's top border) */
+    width: 1.5rem;
+    height: 0.3125rem;
+    border-radius: 999px;
+    background: var(--accent-page);
+    will-change: transform;
+    transition: transform 0.42s cubic-bezier(0.34, 1.25, 0.5, 1);
+    pointer-events: none;
+}
+
+/* The selected text, set open (no box). All texts share one grid cell,
+   so swapping never shifts what's below; they crossfade in place. */
+.research-detail {
+    display: grid;
+    margin-top: 1.25rem;
+}
+
+.research-area {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+}
+
+.research-area.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.22s ease, visibility 0s;
+}
+
+.research-area h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1.7vw, 1.4375rem);
+    line-height: 1.2;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+.research-area p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    text-wrap: pretty;
+}
+
+/* Join, and the newest papers: small serif headings over a hairline. */
+.home-join,
+.home-pubs {
+    margin-top: 2rem;
+    padding-top: 1.125rem;
+    border-top: 1px solid var(--frame-line);
+}
+
+.home-join {
+    margin-top: auto;
+}
+
+.home-join h2,
+.home-pubs h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.0625rem, 1.45vw, 1.25rem);
+    line-height: 1.3;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text);
+}
+
+.home-join p {
+    margin: 0.5rem 0 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    text-wrap: pretty;
+}
+
+.text-link,
+.section-link {
+    font-weight: 500;
+    color: var(--accent-page);
+    white-space: nowrap;
 }
 
 /* A heading with its "see all" link on the same baseline. */
@@ -677,134 +932,81 @@ body.homepage .hero-media img {
     flex: none;
     padding: 0.625rem 0;           /* taller target, same baseline */
     margin: -0.625rem 0;
-    font-size: 1rem;
-    font-weight: 500;
-    color: var(--accent-page);
-    white-space: nowrap;
+    font-size: 0.9375rem;
 }
 
+.text-link span,
 .section-link span,
-.lab-life-more span,
-.button span {
+.lab-life-more span {
     display: inline-block;
     transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+.text-link:hover,
 .section-link:hover,
 .lab-life-more:hover {
     opacity: 1;
 }
 
+.text-link:hover span,
 .section-link:hover span,
-.lab-life-more:hover span,
-.button:hover span {
+.lab-life-more:hover span {
     transform: translateX(0.25rem);
 }
 
-/* The statement, with life in the lab beside it. */
-.home-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2.25rem, 5vw, 4.5rem);
-    align-items: start;
-    margin-top: clamp(3.5rem, 7vw, 6rem);
+/* The newest papers: title, then journal and year. Authors and links
+   live on the Publications page. */
+.home-pubs-list {
+    margin-top: 0.875rem;
 }
 
-.home-statement {
-    margin: -0.2em 0 0;              /* cap height level with the photo's top edge */
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.45vw, 2.0625rem);
-    line-height: 1.3;
-    color: var(--text);
-    text-wrap: pretty;
+.home-pubs-list .pub-year {
+    display: block;
+    margin: 0;
 }
 
-/* Research: each area a row between hairlines, its name beside its
-   description, on the same two columns as "Join the lab" below. */
-.research-rows {
+.home-pubs-list .pub-year-title,
+.home-pubs-list .pub-authors,
+.home-pubs-list .pub-links {
+    display: none;
+}
+
+.home-pubs-list .pub-item {
+    display: block;
+    padding: 0.75rem 0;
     border-top: 1px solid var(--line);
 }
 
-.research-row {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
-    padding: clamp(1.5rem, 2.8vw, 2.375rem) 0;
-    border-bottom: 1px solid var(--line);
-}
-
-.research-row h3 {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.375rem, 2vw, 1.75rem);
-    line-height: 1.2;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--text);
-    text-wrap: balance;
-}
-
-.research-row p {
-    margin: 0;
-    max-width: 40em;
-    font-size: 1.0625rem;
-    line-height: 1.7;
-    color: var(--text-soft);
-    text-wrap: pretty;
-}
-
-/* The newest papers, in the Publications page's own rows. */
-.home-pubs-list .pub-year {
-    margin-bottom: 0;
-}
-
-.home-pubs-list .pub-year-title {
-    position: static;
+.home-pubs-list .pub-year:first-child .pub-item:first-child {
+    padding-top: 0;
+    border-top: 0;
 }
 
 .home-pubs-list .pub-item:last-child {
-    border-bottom: 1px solid var(--line);
+    padding-bottom: 0;
 }
 
-/* Join: heading and invitation on the research rows' two columns. */
-.home-join {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
-    align-items: start;
+.home-pubs-list .pub-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 0 0 0.25rem;
+    font-size: 1.0625rem;
+    line-height: 1.3;
 }
 
-.home-join .section-heading {
-    margin-bottom: 0;
+.home-pubs-list .pub-venue {
+    font-size: 0.875rem;
 }
 
-.home-join-body p {
-    margin: 0 0 1.625rem;
-    max-width: 30em;
-    font-family: var(--font-serif);
-    font-size: clamp(1.3125rem, 1.9vw, 1.625rem);
-    line-height: 1.4;
-    color: var(--text);
-    text-wrap: pretty;
+/* The year sits beside the journal only where no year heading does. */
+.pub-item-year {
+    display: none;
 }
 
-/* The one solid button: ink, turning violet under the pointer. */
-.button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 3rem;
-    padding: 0 1.5rem;
-    background: var(--text);
-    color: #ffffff;
-    font-size: 1rem;
-    font-weight: 500;
-    transition: background-color 0.25s ease;
-}
-
-.button:hover {
-    opacity: 1;
-    background: var(--accent-page);
+.home-pubs-list .pub-item-year {
+    display: inline;
 }
 
 /* Life in the lab: gallery photos crossfading, with a caption bar. */
@@ -820,6 +1022,8 @@ body.homepage .hero-media img {
     background: #E7E3EA;
 }
 
+/* Only the showing photo is there for screen readers; the outgoing one
+   stays visible just long enough to fade. */
 .lab-life-slide {
     position: absolute;
     inset: 0;
@@ -827,21 +1031,25 @@ body.homepage .hero-media img {
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    visibility: hidden;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 1.1s;
 }
 
 .lab-life-slide.is-active {
     opacity: 1;
+    visibility: visible;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
 }
 
 .lab-life-bar {
     position: relative;
     z-index: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: "cap dots more";
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "cap cap" "dots more";   /* caption; then dots and the link */
     column-gap: 1.125rem;
-    align-items: baseline;
+    row-gap: 0.125rem;
+    align-items: center;
     margin-top: 0.75rem;
     font-size: 0.9375rem;
     line-height: 1;
@@ -849,20 +1057,24 @@ body.homepage .hero-media img {
 
 /* Long captions wrap rather than truncate. Two lines are always
    reserved, so nothing below jumps as the slides change. */
+/* One line: a long caption is cut with an ellipsis rather than
+   wrapping, so nothing below jumps as the slides change. */
 .lab-life-caption {
     grid-area: cap;
+    overflow: hidden;
     color: var(--muted);
     transition: opacity 0.25s ease;
     line-height: 1.35;
-    min-height: 2.7em;
-    text-wrap: pretty;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 .lab-life-dots {
     grid-area: dots;
     display: flex;
     gap: 0;
-    justify-self: end;
+    justify-self: start;
+    margin: 0 0 0 -0.5rem;
 }
 
 /* 8px dots inside 24px-wide, 44px-tall tap targets. */
@@ -883,12 +1095,40 @@ body.homepage .hero-media img {
     height: 0.5rem;
     margin: auto;
     border-radius: 50%;
-    background: rgba(30, 20, 40, 0.22);
+    background: rgba(30, 20, 40, 0.5);
     transition: background 0.3s ease;
 }
 
 .lab-life-dot[aria-current="true"]::before {
     background: var(--accent-page);
+}
+
+/* Pause / play, after the dots. */
+.lab-life-toggle {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 2.75rem;
+    margin: -0.875rem 0 -0.875rem 0.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.lab-life-toggle:hover {
+    color: var(--accent-page);
+}
+
+.lab-life-toggle .icon-play,
+.lab-life-toggle.is-stopped .icon-pause {
+    display: none;
+}
+
+.lab-life-toggle.is-stopped .icon-play {
+    display: block;
 }
 
 .lab-life-more {
@@ -900,67 +1140,69 @@ body.homepage .hero-media img {
     white-space: nowrap;
 }
 
-/* Narrow screens: one column. */
+/* Narrow screens: one column; the row of areas scrolls sideways if it
+   runs out of room. */
 @media (max-width: 860px) {
-    .home-intro,
-    .research-row,
-    .home-join {
+    .home-front {
+        --tab-gap: clamp(0.625rem, 3vw, 1.375rem);
+        margin-top: 2.5rem;
         grid-template-columns: 1fr;
+        gap: 2.5rem;
     }
 
-    .home-intro {
-        gap: 2.25rem;
+    .home-statement {
+        margin-top: 0;
     }
 
-    .home-join .section-heading {
-        margin-bottom: 0.25rem;
+    /* One column, in reading order: statement, photo, research, papers, join. */
+    .home-main,
+    .home-side {
+        display: contents;
     }
 
-    /* Caption on its own line; dots and link beneath. */
-    .lab-life-bar {
-        grid-template-columns: auto 1fr;
-        grid-template-areas: "cap cap" "dots more";
-        row-gap: 0.625rem;
-        align-items: center;
+    .home-statement { order: 1; }
+    .lab-life       { order: 2; }
+    .research       { order: 3; margin: 0; }
+    .home-pubs      { order: 4; margin-top: 0; }
+    .home-join      { order: 5; margin-top: 0; }
+
+    .home-pubs-list .pub-title {
+        display: block;               /* titles in full */
     }
 
-    .lab-life-caption {
-        min-height: 0;
+    /* The row scrolls sideways, which would clip the pill above it: the
+       hairline moves inside the row's own box, and the pill with it. */
+    .research-list {
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 0.25rem 0 2px;
+        border-top: 0;
+        background: linear-gradient(var(--frame-line), var(--frame-line)) 0 0.1875rem / 100% 1px no-repeat;
     }
 
-    .lab-life-dots {
-        justify-self: start;
-        margin-left: -0.5rem;
+    .research-marker {
+        top: calc(0.1875rem + 0.5px - 0.15625rem);
     }
 
-    .lab-life-more {
-        justify-self: end;
+    .research-list::-webkit-scrollbar {
+        display: none;
     }
-}
 
-/* As each block scrolls into view it rises a little and settles: tied
-   to the scroll position itself, so it tracks the finger or the wheel
-   exactly. Browsers without scroll-driven animation simply show the
-   page; nothing is ever hidden waiting on a script. */
-@keyframes rise-in {
-    from { opacity: 0; transform: translateY(1.75rem); }
-    to   { opacity: 1; transform: none; }
-}
-
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .home-statement,
-        .home-intro .lab-life,
-        .home-section > .section-heading,
-        .section-head,
-        .research-row,
-        .home-pubs-list .pub-item,
-        .home-join-body {
-            animation: rise-in linear both;
-            animation-timeline: view();
-            animation-range: entry 0% cover 24%;
-        }
+    .research-label,
+    .research-tab {
+        font-size: clamp(0.9375rem, 4vw, 1.125rem);
     }
+
+    .research-tab {
+        min-height: 2.75rem;
+        padding-top: 0.75rem;
+    }
+
+    /* Taps don't hover-flicker, so the text can take its own height. */
+    .research-area:not(.is-active) {
+        display: none;
+    }
+
 }
 
 /* =========================
@@ -993,7 +1235,7 @@ body.homepage .hero-media img {
     display: grid;
     grid-template-columns: 4rem minmax(0, 1fr);
     gap: 0 2rem;
-    margin-bottom: 2.75rem;
+    margin-bottom: 2rem;
 }
 
 /* The year stays beside its papers while they scroll past. */
@@ -1002,8 +1244,8 @@ body.homepage .hero-media img {
     top: calc(var(--header-h) + 1rem);
     align-self: start;
     margin: 0;
-    padding-top: 1.5rem;
-    font-size: 1.625rem;
+    padding-top: 0.9375rem;
+    font-size: 1.4375rem;
     font-weight: 400;
     color: var(--text-soft);
 }
@@ -1014,10 +1256,10 @@ body.homepage .hero-media img {
 
 .pub-item {
     display: grid;
-    grid-template-columns: minmax(0, 46em) auto;
+    grid-template-columns: minmax(0, 54em) auto;
     justify-content: space-between;
     column-gap: 2.5rem;
-    padding: 1.5rem 0 1.625rem;
+    padding: 1rem 0 1.0625rem;
     border-top: 1px solid var(--line);
 }
 
@@ -1034,9 +1276,9 @@ body.homepage .hero-media img {
 }
 
 .pub-title {
-    margin: 0 0 0.625rem 0;
-    font-size: clamp(1.1875rem, 1.5vw, 1.375rem);
-    line-height: 1.35;
+    margin: 0 0 0.3125rem 0;
+    font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
+    line-height: 1.3;
     font-weight: 400;
     color: var(--text);
 }
@@ -1052,9 +1294,9 @@ body.homepage .hero-media img {
 }
 
 .pub-authors {
-    margin: 0 0 0.3125rem 0;
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    margin: 0 0 0.125rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: var(--text-soft);
 }
 
@@ -1065,8 +1307,8 @@ body.homepage .hero-media img {
 
 .pub-venue {
     margin: 0;
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    font-size: 0.875rem;
+    line-height: 1.5;
     color: var(--muted);
     font-style: italic;
 }
@@ -1133,32 +1375,116 @@ body.homepage .hero-media img {
 }
 
 /* =========================
-   People Page
+   People Page — a sticky sidebar (title + an index of the sections) and,
+   beside it, the PI set out in full, then one section per role as a grid
+   of round portraits. Collaborators and alumni close the column.
 ========================= */
 
 .page-content {
-    padding: clamp(1.75rem, 4.5vw, 3.5rem) var(--gutter) clamp(3rem, 6vw, 4.5rem);
+    --page-pad-top: clamp(1.75rem, 4.5vw, 3.5rem);
+    --page-pad-bottom: clamp(3rem, 6vw, 4.5rem);
+    padding: var(--page-pad-top) var(--gutter) var(--page-pad-bottom);
     background: var(--bg);
 }
 
-.person-card h2 {
-    margin: 0 0 0.5rem 0;
-    font-size: 1.4375rem;
-    font-weight: 500;
+.people-layout {
+    max-width: var(--content-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 0 clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+}
+
+/* The sidebar stays put while the sections scroll past. */
+.people-aside {
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+    max-height: calc(100svh - var(--header-h) - 3rem);   /* a short window scrolls the sidebar itself */
+    overflow: auto;
+}
+
+.people-aside .page-header {
+    margin: 0 0 1.75rem;
+}
+
+.people-aside .page-desc {
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+/* The index: section names on a hairline, the one in view marked in violet. */
+.people-index ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line);
+}
+
+.people-index a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.4375rem 0 0.4375rem 1rem;
+    border-left: 1px solid transparent;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--muted);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.people-index a:hover {
+    opacity: 1;
     color: var(--text);
 }
 
-.person-title {
-    margin: 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--accent-page);
+.people-index a[aria-current="true"] {
+    color: var(--text);
+    border-left-color: var(--accent-page);
 }
 
-.people-section {
-    max-width: var(--content-max);
-    margin-left: auto;
-    margin-right: auto;
+/* Sections. */
+.people-group {
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: clamp(2.25rem, 4vw, 3.25rem);
+}
+
+.people-group:last-child {
+    padding-bottom: 0;
+}
+
+.people-group-title {
+    margin: 0 0 1.5rem;
+    font-size: clamp(1.25rem, 1.7vw, 1.4375rem);
+    line-height: 1.2;
+    font-weight: 400;
+    color: var(--text);
+}
+
+/* The PI: a larger portrait with the bio in full beside it. */
+.pi-card {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: 1.5rem clamp(1.5rem, 3vw, 2.25rem);
+    align-items: start;
+}
+
+.pi-body h3 {
+    margin: 0.25rem 0 0.625rem;
+    font-size: clamp(1.5rem, 2.2vw, 1.75rem);
+    line-height: 1.15;
+    font-weight: 400;
+    color: var(--text);
+}
+
+.pi-bio {
+    margin: 0 0 1rem;
+    max-width: 42em;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text-soft);
+    text-wrap: pretty;
 }
 
 .scholar-link {
@@ -1183,62 +1509,61 @@ body.homepage .hero-media img {
     color: #ffffff;
 }
 
+/* Each role: round portraits, six to a row, the name beneath. */
 .people-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3.625rem 2.5rem;
-    margin-bottom: 6rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 1.75rem 1.125rem;
 }
 
-/* Borderless, editorial cards. Clickable photos get a violet ring on
-   hover to show they open a bio. */
 .person-card {
-    background: none;
-    border: none;
-    padding: 0;
+    text-align: center;
 }
 
-/* Each card's photo, name and role sit on shared row tracks, so roles
-   line up across a row even when one name wraps to two lines. */
-@supports (grid-template-rows: subgrid) {
-    .people-grid {
-        row-gap: 0;
-    }
-
-    .person-card {
-        display: grid;
-        grid-row: span 3;
-        grid-template-rows: subgrid;
-        row-gap: 0;
-        align-content: start;
-        margin-bottom: clamp(1.75rem, 4vw, 3.25rem);
-    }
-
-    .person-card h2 {
-        align-self: start;
-    }
+.person-card h3 {
+    margin: 0;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    font-weight: 500;
+    color: var(--text);
+    text-wrap: balance;
 }
 
+.person-title {
+    margin: 0.25rem 0 0;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--accent-page);
+}
+
+/* The portrait: a circle, cropped toward the top of the photo, where
+   the face is. With a bio behind it, it is a button. */
 .person-photo {
     position: relative;
     display: block;
-    width: 100%;
+    width: min(6.75rem, 100%);
+    aspect-ratio: 1;
+    margin: 0 auto 0.75rem;
     overflow: hidden;
     padding: 0;
     border: 0;
-    border-radius: 0;
-    aspect-ratio: 3 / 4;
+    border-radius: 50%;
     background: #E7E3EA;
-    margin-bottom: 1.25rem;
     font: inherit;
     color: inherit;
 }
 
+.person-photo-lg {
+    width: 100%;
+    margin: 0;
+}
+
 .person-photo img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    object-position: 50% 20%;
     transition: opacity 0.5s ease;
 }
 
@@ -1247,12 +1572,13 @@ body.homepage .hero-media img {
     opacity: 0;
 }
 
+/* Clickable portraits get a violet ring under the pointer or on focus. */
 .person-photo::after {
     content: "";
     position: absolute;
     inset: 0;
     border: 2px solid transparent;
-    border-radius: 0;
+    border-radius: 50%;
     transition: border-color 0.25s ease;
     pointer-events: none;
 }
@@ -1264,6 +1590,17 @@ body.homepage .hero-media img {
 .person-card:hover .person-photo.is-clickable::after,
 .person-photo.is-clickable:focus-visible::after {
     border-color: var(--accent-page);
+}
+
+.person-photo.is-clickable:focus-visible {
+    outline-offset: 0.25rem;
+}
+
+.load-error {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted);
 }
 
 /* =========================
@@ -1289,13 +1626,17 @@ body.homepage .hero-media img {
     transition: opacity 0.25s ease, visibility 0s;
 }
 
-/* The card settles up into place as it appears. */
-.bio-modal .bio-modal-card {
+/* The dialog settles up into place as it appears. It holds the close
+   button; only the card inside it scrolls. */
+.bio-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: min(58.75rem, 100%);
     transform: translateY(0.875rem);
     transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.bio-modal.open .bio-modal-card {
+.bio-modal.open .bio-modal-dialog {
     transform: none;
 }
 
@@ -1303,14 +1644,13 @@ body.homepage .hero-media img {
     position: absolute;
     inset: 0;
     background: rgba(7, 12, 18, 0.68);
+    -webkit-backdrop-filter: blur(0.375rem);
     backdrop-filter: blur(0.375rem);
 }
 
 .bio-modal-card {
-    position: relative;
-    z-index: 1;
-    width: min(58.75rem, 100%);
     max-height: 85vh;
+    max-height: 85dvh;
     overflow-y: auto;
     background: #ffffff;
     border: 1px solid var(--line);
@@ -1388,6 +1728,7 @@ body.homepage .hero-media img {
         gap: 1rem;
         padding: 1.25rem;
         max-height: 88vh;
+        max-height: 88dvh;
     }
 
     .bio-modal-image {
@@ -1406,18 +1747,20 @@ body.homepage .hero-media img {
     margin-bottom: 0;
 }
 
+/* A step below the section heading above it: quiet, not bold. */
 .alumni-group-title {
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 0.625rem 0;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
 }
 
 .alumni-name {
     display: block;
-    margin: 0 0 0.375rem 0;
-    font-size: 1rem;
+    margin: 0 0 0.3125rem 0;
+    font-size: 0.9375rem;
     line-height: 1.5;
     font-weight: 400;
     color: var(--text-soft);
@@ -1428,7 +1771,7 @@ body.homepage .hero-media img {
     display: inline-flex;
     align-items: center;
     gap: 0.4375rem;
-    font-size: 1.0625rem;
+    font-size: 1rem;
     line-height: 1.35;
     font-weight: 400;
     color: var(--text-soft);
@@ -1454,47 +1797,21 @@ body.homepage .hero-media img {
     transform: translate(2px, -2px);
 }
 
-/* Collaborators read as one tidy list (not headerless columns), tucked
-   closer to the Alumni section below. */
-.side-by-side-lists.collaborators-block {
-    margin-bottom: 3rem;
-}
-
+/* Collaborators run on as a line of names; alumni sit in columns by role. */
 .collaborators-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
-    gap: 1.25rem 2.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.25rem;
 }
 
-@media (max-width: 560px) {
-    .collaborators-list {
-        grid-template-columns: 1fr;
-    }
-}
-
-.side-by-side-lists {
-    display: block;
-    margin-bottom: 5rem;
-    padding-top: 3rem;
-    border-top: 1px solid var(--line);
-}
-
-.grouped-list-column {
-    min-width: 0;
+.collaborator-link {
+    white-space: nowrap;
 }
 
 .grouped-list-wrapper {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
-    gap: 1.75rem 2.75rem;
-    margin-bottom: 0;
-}
-
-@media (max-width: 800px) {
-    .side-by-side-lists {
-        grid-template-columns: 1fr;
-        gap: 3rem;
-    }
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: 1.5rem 2rem;
 }
 
 /* =========================
@@ -1503,29 +1820,80 @@ body.homepage .hero-media img {
 
 @media (max-width: 1250px) {
     .people-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 1100px) {
     .people-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 500px) {
+/* Narrow screens: the sidebar becomes the page's opening (title and
+   description; the index is dropped) and portraits run three to a row. */
+@media (max-width: 860px) {
+    .people-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .people-aside {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        margin-bottom: 2rem;
+    }
+
+    .people-aside .page-header {
+        margin: 0;
+    }
+
+    .people-index {
+        display: none;
+    }
+
+    /* As many portraits as fit: three on a phone, five or six on a tablet. */
     .people-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.75rem 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+        gap: 1.5rem 0.875rem;
     }
 
-    
-
-    
+    .person-card h3 {
+        font-size: 1rem;
+    }
 }
 
+@media (max-width: 560px) {
+    .pi-card {
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 1rem 1.125rem;
+    }
 
-@media (max-width: 640px) {
+    .pi-body h3 {
+        margin-top: 0;
+    }
+
+    /* The bio runs under the portrait and name, at full width. */
+    .pi-bio,
+    .pi-body .scholar-link {
+        grid-column: 1 / -1;
+    }
+
+    .pi-body .scholar-link {
+        justify-self: start;
+    }
+
+    .pi-body {
+        display: contents;
+    }
+
+    .pi-body h3 {
+        align-self: center;
+    }
+
+    .collaborators-list {
+        flex-direction: column;
+    }
 }
 
 /* =========================
@@ -1537,7 +1905,7 @@ body.homepage .hero-media img {
    the banner at the top of the homepage, which overlaps its band from
    below. */
 .site-footer {
-    --footer-rise: 7rem;       /* how far the panel rises above the band */
+    --footer-rise: 5rem;       /* how far the panel rises above the band */
     box-sizing: border-box;
     padding: 0 var(--gutter);
     background: linear-gradient(to bottom,
@@ -1551,7 +1919,7 @@ body.homepage .hero-media img {
     max-width: var(--content-max);
     box-sizing: border-box;
     margin: 0 auto;
-    padding: 3.5rem 2.5rem 5rem;
+    padding: 2.75rem 2.5rem 3.25rem;
     background: var(--ink);
     border-top: 0.375rem solid var(--accent-bright);
     display: grid;
@@ -1578,8 +1946,8 @@ body.homepage .hero-media img {
 
 
 /* Column headings: quiet, in the panel's own tint. */
-.footer-col h4 {
-    margin: 0 0 1.25rem;
+.footer-col h2 {
+    margin: 0 0 1rem;
     font-size: 0.875rem;
     letter-spacing: 0;
     color: rgba(255, 255, 255, 0.5);
@@ -1592,7 +1960,7 @@ body.homepage .hero-media img {
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 0.625rem;
 }
 
 .footer-col a {
@@ -1663,9 +2031,13 @@ body.homepage .hero-media img {
     }
 
     .footer-inner {
-        padding: 2.5rem 1.5rem 3rem;
-        grid-template-columns: 1fr;
-        gap: 2.625rem;
+        padding: 2.25rem 1.5rem 2.5rem;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem 1.25rem;
+    }
+
+    .footer-contact {
+        grid-column: 1 / -1;
     }
 
     .footer-geisel img {
@@ -1682,7 +2054,9 @@ body.homepage .hero-media img {
 .small-section-title,
 .pub-year-title,
 .pub-title,
-.person-card h2,
+.people-group-title,
+.pi-body h3,
+.person-card h3,
 .bio-modal-content h2 {
     font-family: var(--font-serif);
     letter-spacing: 0;
@@ -1712,11 +2086,14 @@ body.homepage .hero-media img {
         box-shadow: 0 1px 0 var(--line);
         max-height: 0;
         overflow: hidden;
-        transition: max-height 0.35s ease;
+        visibility: hidden;          /* closed: out of the tab order too, not merely zero height */
+        transition: max-height 0.35s ease, visibility 0s linear 0.35s;
     }
 
     .site-header.nav-open .main-nav {
         max-height: 70vh;
+        visibility: visible;
+        transition: max-height 0.35s ease, visibility 0s;
     }
 
     .main-nav ul {
@@ -1758,9 +2135,9 @@ body.homepage .hero-media img {
 
 .page-desc {
     max-width: 45rem;
-    margin: 1.375rem 0 0;
-    font-size: 1.1875rem;
-    line-height: 1.75;
+    margin: 1rem 0 0;
+    font-size: 1.0625rem;
+    line-height: 1.6;
     font-weight: 400;
     color: var(--text-soft);
 }
@@ -1775,8 +2152,6 @@ body.homepage .hero-media img {
     }
 }
 
-@media (max-width: 560px) {
-}
 
 /* =========================
    Contact page
@@ -1785,15 +2160,20 @@ body.homepage .hero-media img {
 .contact-section {
     max-width: var(--content-max);
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-h) - var(--page-pad-top) - var(--page-pad-bottom));
 }
 
 /* Contact has no page-desc, so tighten the heading-to-content gap to match
    the 22px rhythm used under the other section headings. */
 .contact-section .page-header {
-    margin-bottom: 1.375rem;
+    width: 100%;
+    margin: 0 0 1.375rem;
 }
 
 .contact-layout {
+    flex: 1;
     display: grid;
     grid-template-columns: 0.85fr 1.15fr;
     gap: 3rem;
@@ -1806,7 +2186,7 @@ body.homepage .hero-media img {
     gap: 1.875rem;
 }
 
-.contact-block h4 {
+.contact-block h2 {
     margin: 0 0 0.375rem;
     font-size: 0.9375rem;
     font-weight: 600;
@@ -1842,10 +2222,20 @@ body.homepage .hero-media img {
     width: 100%;
     height: 100%;
     min-height: 18.75rem;
-    max-height: 26.25rem;
     overflow: hidden;
     border: 1px solid var(--frame-line);
     background: #E7E3EA;
+}
+
+.contact-map .leaflet-bar {
+    border: 1px solid var(--frame-line);
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.contact-map .leaflet-bar a {
+    border-radius: 0;
+    color: var(--text);
 }
 
 .contact-map .leaflet-tile-pane {
@@ -1887,7 +2277,9 @@ body.homepage .hero-media img {
     --room-line: rgba(255, 255, 255, 0.16);
     background: var(--hero-ink);
     color: #ffffff;
-    padding: clamp(1.75rem, 4.5vw, 3.5rem) var(--gutter) 5rem;
+    box-sizing: border-box;
+    min-height: calc(100svh - var(--header-h));   /* the room fills the first screen */
+    padding: clamp(1.75rem, 4.5vw, 3.5rem) var(--gutter) 4rem;
 }
 
 /* The room's contents sit on the page frame, like every other page. */
@@ -2101,12 +2493,20 @@ body.homepage .hero-media img {
 /* Narrow screens: a single column, each photo at its shape with its
    caption beneath, the title first. */
 @media (max-width: 900px) {
+    /* Two to a row, every photo at 4:3: an event with two photos takes a
+       row of its own, single photos pair up, and a last one left over
+       runs the full width. Tapping any photo opens it whole. */
     .gallery-stream {
-        display: block;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: none;
+        grid-template-areas: none;
+        gap: 1.5rem var(--g);
     }
 
     .gallery-title {
-        margin-bottom: 1.75rem;
+        grid-area: auto;
+        grid-column: 1 / -1;
+        margin-bottom: 0.25rem;
     }
 
     .tile-dinner .gallery-meta,
@@ -2116,12 +2516,25 @@ body.homepage .hero-media img {
 
     .gallery-item {
         display: block;
-        margin: 0 0 2.25rem;
+        margin: 0;
+    }
+
+    .gallery-pair,
+    .gallery-item:last-child {
+        grid-column: 1 / -1;
     }
 
     .gallery-media {
         display: grid;
         gap: var(--g);
+    }
+
+    .gallery-pair .gallery-media {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .gallery-feature .gallery-caption {
+        font-size: 1.375rem;          /* every event's title the same size here */
     }
 
     .gallery-item img,
@@ -2132,11 +2545,6 @@ body.homepage .hero-media img {
     .gallery-item img {
         height: auto;
         aspect-ratio: 4 / 3;
-    }
-
-    .tile-conf img,
-    .gallery-item .tile-portrait {
-        aspect-ratio: 3 / 4;
     }
 
     .gallery-item figcaption {

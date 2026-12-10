@@ -1,3 +1,64 @@
+document.addEventListener('DOMContentLoaded', () => {
+    /* =========================
+       Research index
+       The first area is selected on load. Pointing at an area (hover,
+       keyboard focus or tap) crossfades its description in, and the pill
+       on the line glides to it; the last one stays shown so it can be
+       read. The pill moves by transform at the display's full frame rate.
+    ========================= */
+
+    const list = document.querySelector('.research-list');
+    if (!list) return;
+
+    const tabs = Array.from(list.querySelectorAll('.research-tab'));
+    const panels = Array.from(document.querySelectorAll('.research-area'));
+
+    const marker = document.createElement('span');
+    marker.className = 'research-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    list.appendChild(marker);
+
+    let current = null;
+
+    function place() {
+        if (!current) return;
+        // A fixed-size pill, centred over the selected label.
+        marker.style.transform = `translateX(${current.offsetLeft + current.offsetWidth / 2 - marker.offsetWidth / 2}px)`;
+    }
+
+    function show(tab) {
+        if (tab === current) return;
+        current = tab;
+        const target = document.getElementById(tab.getAttribute('aria-controls'));
+
+        tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+        panels.forEach((p) => p.classList.toggle('is-active', p === target));
+        place();
+    }
+
+    tabs.forEach((tab) => {
+        tab.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(tab); });
+        tab.addEventListener('focus', () => show(tab));
+        tab.addEventListener('click', () => {
+            show(tab);
+            // Narrow screens: keep the tapped area in view if the row scrolls.
+            tab.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        });
+    });
+
+    // Place the default without animating, once fonts have set the widths.
+    const init = () => {
+        marker.style.transition = 'none';
+        show(tabs[0]);
+        place();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            marker.style.transition = '';
+        }));
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(init);
+    window.addEventListener('resize', place);
+});
+
 /* =========================
    Hero scroll transition
    Over the first screen of scrolling, the full-bleed nerve image eases
@@ -53,6 +114,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const frame = figure.querySelector('.lab-life-frame');
     const caption = figure.querySelector('.lab-life-caption');
     const galleryUrl = new URL('/gallery/', location.href);
+    // The slideshow shows the gallery's small copies (assets/img/gallery/sm/).
+    const small = (url) => url.replace('/img/gallery/', '/img/gallery/sm/');
 
     let photos;
     try {
@@ -63,7 +126,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             const cap = item.querySelector('.gallery-caption') || item.querySelector('figcaption');
             const text = item.dataset.caption || (cap ? cap.textContent.trim() : '');
             return Array.from(item.querySelectorAll('img')).map((img) => ({
-                src: new URL(img.getAttribute('src'), galleryUrl).href,
+                src: small(new URL(img.getAttribute('src'), galleryUrl).href),
                 alt: img.getAttribute('alt') || '',
                 caption: text || img.getAttribute('alt') || '',
                 focus: (img.style && img.style.objectPosition) || '',   // where a cropped frame should look
@@ -85,9 +148,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const img = reuse ? builtIn : document.createElement('img');
         if (!reuse) {
             img.className = 'lab-life-slide' + (i === 0 ? ' is-active' : '');
-            img.src = p.src;
+            if (i === 0) img.src = p.src;      // the rest are fetched just before their turn
             img.alt = p.alt;
-            img.loading = i === 0 ? 'eager' : 'lazy';
             img.decoding = 'async';
         }
         if (p.focus) img.style.objectPosition = p.focus;
@@ -98,6 +160,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const dots = document.createElement('div');
     dots.className = 'lab-life-dots';
+    dots.setAttribute('role', 'group');
+    dots.setAttribute('aria-label', 'Choose a photo');
     const dotButtons = photos.map((p, i) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -110,10 +174,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     caption.after(dots);
 
+    // Pause / play, last in the row of dots.
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'lab-life-toggle';
+    toggle.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><g class="icon-pause" fill="currentColor"><rect x="2" y="1.5" width="3" height="9"/><rect x="7" y="1.5" width="3" height="9"/></g><path class="icon-play" fill="currentColor" d="M3 1.5v9l7.5-4.5z"/></svg>';
+    dots.appendChild(toggle);
+
+    // Fetch a slide's photo if it has not been yet; resolves once it can be shown.
+    const ready = (i) => {
+        const img = slides[i];
+        if (!img.getAttribute('src')) img.src = photos[i].src;
+        return img.complete ? Promise.resolve() : new Promise((done) => {
+            img.addEventListener('load', done, { once: true });
+            img.addEventListener('error', done, { once: true });
+        });
+    };
+
     let index = 0;
     let captionTimer = null;
-    function go(i) {
-        index = (i + photos.length) % photos.length;
+    let request = 0;
+    async function go(i) {
+        const next = (i + photos.length) % photos.length;
+        const mine = ++request;
+        await ready(next);
+        if (mine !== request) return;                    // a later choice took over while this one loaded
+        index = next;
+        ready((index + 1) % photos.length);              // have the following photo waiting
         slides.forEach((s, n) => s.classList.toggle('is-active', n === index));
         dotButtons.forEach((d, n) => (n === index ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
         // Switch the caption at the midpoint of the 1.1s photo crossfade, so
@@ -131,11 +218,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     let stopped = reduceMotion;
     const start = () => { if (!stopped && !timer) timer = setInterval(() => go(index + 1), 5000); };
     const pause = () => { clearInterval(timer); timer = null; };
-    const stop = () => { stopped = true; pause(); };
+    // Stopped (by choosing a photo, pressing pause, or reduced motion): the caption is
+    // announced when it changes. While it plays on its own, it is not.
+    const reflect = () => {
+        toggle.setAttribute('aria-label', stopped ? 'Play the slideshow' : 'Pause the slideshow');
+        toggle.classList.toggle('is-stopped', stopped);
+        caption.setAttribute('aria-live', stopped ? 'polite' : 'off');
+    };
+    const stop = () => { stopped = true; pause(); reflect(); };
+    toggle.addEventListener('click', () => {
+        if (stopped) { stopped = false; reflect(); go(index + 1); start(); } else stop();
+    });
+    reflect();
 
+    ready(1);                                            // the second photo, ahead of the first change
     figure.addEventListener('pointerenter', pause);
     figure.addEventListener('pointerleave', start);
     figure.addEventListener('focusin', pause);
-    figure.addEventListener('focusout', start);
+    figure.addEventListener('focusout', (e) => { if (!figure.contains(e.relatedTarget)) start(); });
     start();
 });

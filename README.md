@@ -13,8 +13,9 @@ Most updates do not require touching HTML. The two content files are:
 
 ### Add a lab member
 
-1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB (the cards crop to a 3:4 frame).
-2. Add an entry to the right section's `people` array in `data/people.json`:
+1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB. On the People page it shows as a round portrait cropped toward the top of the photo (where the face usually is); the bio pop-up shows the whole photo.
+2. Add a small copy for the grid: the same photo about 400px wide, saved as `assets/img/people/sm/First Last.jpg` (always `.jpg`). If it is missing the grid falls back to the full photo, so this step only saves loading time.
+3. Add an entry to the right section's `people` array in `data/people.json`:
 
    ```json
    {
@@ -26,13 +27,13 @@ Most updates do not require touching HTML. The two content files are:
    }
    ```
 
-   `scholar`, `linkedin`, and `description` are all optional. Clicking a photo opens a bio modal showing whatever is present.
+   `scholar`, `linkedin`, and `description` are all optional. Clicking a portrait opens a bio modal showing whatever is present. Two more optional fields: `"role"` (shown under the name when it differs from the section, e.g. `"MD-PhD Student"`) and `"focus"` (a CSS `object-position` such as `"50% 35%"`, if the round crop misses the face).
 
 ### Add photos to the gallery
 
-1. Export each photo as a JPEG no wider or taller than 1600px and drop it into `assets/img/gallery/`.
+1. Export each photo as a JPEG no wider or taller than 1600px and drop it into `assets/img/gallery/`. Save a small copy under the same name in `assets/img/gallery/sm/` (960px wide for a landscape photo, 760px wide for a portrait): the mosaic's tiles and the homepage slideshow load that one, and list both in the image's `srcset` as the existing photos do.
 2. In [`gallery/index.html`](gallery/index.html), add a `<figure class="gallery-item tl-entry">` for the event under its year, newest first. An event's photos all go in its `.gallery-media`; the caption is a title (`.gallery-caption`) and one line of detail (`.gallery-meta`). `data-caption` is what the homepage slideshow says.
-3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`): every photo sits in a named area sized to its shape (4:3 or 3:4), so a new photo needs a new area in `grid-template-areas` and a class that puts it there. The Timeline view and phones need nothing extra.
+3. Give each new photo a place in the mosaic. The mosaic is a hand-fitted grid (`.gallery-stream` in `css/style.css`): every photo sits in a named area sized to its shape (4:3 or 3:4), so a new photo needs a new area in `grid-template-areas` and a class that puts it there. The Timeline view and phones need nothing extra (give an event with two photos the class `gallery-pair` so they sit side by side on phones).
 
 The homepage slideshow picks up every gallery photo on its own.
 
@@ -59,7 +60,8 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero, statement, research areas, newest papers, join)
+├── index.html          # Home (hero; then statement, research areas, join, photos, newest papers)
+├── 404.html            # Shown for any address that does not exist
 ├── people/             # /people/
 ├── publications/       # /publications/
 ├── gallery/            # /gallery/
@@ -74,13 +76,17 @@ These are shared across every page as web components in [`js/components.js`](js/
 ├── data/
 │   ├── people.json
 │   └── publications.json
-├── assets/             # Images, logos, favicon
+├── assets/             # Images, logos, favicon, and the serif font (assets/fonts/)
 ├── CNAME               # Custom domain (honglab.bio)
 ├── robots.txt
 └── sitemap.xml
 ```
 
 Clean URLs come from the folder/`index.html` layout: `/people/` is served by `people/index.html`.
+
+## Fonts
+
+The serif (EB Garamond, SIL Open Font License) is served from `assets/fonts/`. The sans (Satoshi) is linked from each page's `<head>` through Fontshare: its licence does not allow the font files to be kept in a public repository, so do not add them here.
 
 ## Running locally
 

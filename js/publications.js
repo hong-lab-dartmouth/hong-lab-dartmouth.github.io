@@ -10,6 +10,14 @@ async function loadPublications() {
   const container = document.getElementById('publications-section');
   let remaining = Number(container.dataset.limit) || Infinity;
 
+  // "45 papers, 2012 to 2026", counted from the data.
+  const summary = document.getElementById('pub-summary');
+  if (summary && data.years.length) {
+    const count = data.years.reduce((n, g) => n + g.items.length, 0);
+    const years = data.years.map((g) => Number(g.year)).filter(Boolean);
+    summary.textContent = `${count} peer-reviewed papers, ${Math.min(...years)}\u2013${Math.max(...years)}`;
+  }
+
   // Bold the lab PI in author lists (academic convention).
   const emphasize = (authors) => authors.replace(/(Hong J)\b/g, '<strong>$1</strong>');
 
@@ -34,7 +42,7 @@ async function loadPublications() {
       article.innerHTML = `
         <h3 class="pub-title">${title}</h3>
         <p class="pub-authors">${emphasize(pub.authors)}</p>
-        <p class="pub-venue">${pub.venue}</p>`;
+        <p class="pub-venue">${pub.venue}<span class="pub-item-year">, ${group.year}</span></p>`;
 
       if (pub.links && pub.links.length > 0) {
         const links = document.createElement('div');
