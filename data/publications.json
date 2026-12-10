@@ -11,6 +11,7 @@
           "pmid": "42970545",
           "pmcid": "PMC13726916",
           "image": "assets/img/papers/42970545.jpg",
+          "area": "computational-neuroscience",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1371/journal.pdig.0001814" }
           ]
@@ -21,6 +22,7 @@
           "venue": "Clinical Neurology and Neurosurgery, 270:109596",
           "abbr": "Clin Neurol Neurosurg",
           "pmid": "42531885",
+          "area": "care-access-ethics",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1016/j.clineuro.2026.109596" }
           ]
@@ -60,6 +62,7 @@
           "pmid": "42642329",
           "pmcid": "PMC13640863",
           "image": "assets/img/papers/42642329.jpg",
+          "area": "novel-therapies",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1523/ENEURO.0116-26.2026" }
           ]
@@ -71,6 +74,7 @@
           "abbr": "Neurooncol Adv",
           "pmid": "42713184",
           "pmcid": "PMC13552376",
+          "area": "epilepsy-mechanisms",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/noajnl/vdag219" }
           ]
@@ -112,6 +116,7 @@
           "venue": "Epilepsy & Behavior, 175:110837",
           "abbr": "Epilepsy Behav",
           "pmid": "41337856",
+          "area": "surgery-outcomes",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1016/j.yebeh.2025.110837" }
           ]
@@ -123,6 +128,7 @@
           "abbr": "J Neurosurg",
           "pmid": "40911919",
           "pmcid": "PMC13032198",
+          "area": "computational-neuroscience",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.3171/2025.4.JNS242786" }
           ]
@@ -160,6 +166,7 @@
           "venue": "Journal of Neurosurgery, 143:871–877",
           "abbr": "J Neurosurg",
           "pmid": "40315605",
+          "area": "care-access-ethics",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.3171/2025.1.JNS231903" }
           ]
@@ -237,6 +244,7 @@
           "venue": "Neurology, 102:e209520",
           "abbr": "Neurology",
           "pmid": "38815234",
+          "area": "surgery-outcomes",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1212/WNL.0000000000209520" }
           ]
@@ -274,6 +282,7 @@
           "venue": "Neurosurgery, 92:186–194",
           "abbr": "Neurosurgery",
           "pmid": "36255216",
+          "area": "surgery-outcomes",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1227/neu.0000000000002172" }
           ]
@@ -310,6 +319,7 @@
           "abbr": "J Neurosci",
           "pmid": "35101965",
           "pmcid": "PMC8916761",
+          "area": "novel-therapies",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1523/JNEUROSCI.1835-21.2022" }
           ]
@@ -330,6 +340,7 @@
           "venue": "Clinical Neurology and Neurosurgery, 213:107101",
           "abbr": "Clin Neurol Neurosurg",
           "pmid": "34959106",
+          "area": "care-access-ethics",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1016/j.clineuro.2021.107101" }
           ]
@@ -410,6 +421,7 @@
           "abbr": "Oper Neurosurg",
           "pmid": "29920583",
           "pmcid": "PMC7056820",
+          "area": "epilepsy-mechanisms",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/ons/opy116" }
           ]
@@ -466,6 +478,7 @@
           "abbr": "MRS Adv",
           "pmid": "30009044",
           "pmcid": "PMC6044444",
+          "area": "novel-therapies",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1557/adv.2018.194" }
           ]

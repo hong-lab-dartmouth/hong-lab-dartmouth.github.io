@@ -210,6 +210,12 @@ a:hover {
 }
 
 
+/* An email address written spam-safe ("name (at) domain"); choosing it
+   opens a message to the real one (components.js). */
+.email {
+    cursor: pointer;
+}
+
 /* Hidden on screen, still read by screen readers. */
 .visually-hidden {
     position: absolute;
@@ -453,9 +459,11 @@ body.homepage .hero-media img {
     filter: none !important;
 }
 
-/* A panel: its section's links in groups on the left, a picture on the
-   right, on the page frame. Only the active one shows; it fades in a
-   beat after the sheet starts to move. */
+/* A panel, on the page frame: its section's links in groups, placed
+   straight under the word being pointed at (components.js sets their
+   offset), so the pointer only has to drop down; a picture sits at the
+   frame's left. Only the active panel shows; it fades in a beat after
+   the sheet starts to move. */
 .nav-panel {
     position: absolute;
     top: calc(var(--header-h) + 1px);
@@ -482,18 +490,29 @@ body.homepage .hero-media img {
 
 .nav-panel-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 3rem;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 2rem;
     align-items: start;
     box-sizing: border-box;
     max-width: calc(var(--content-max) + 2 * var(--gutter));
     margin: 0 auto;
-    padding: 1.5rem var(--gutter) 2.5rem;
+    padding: 0.75rem var(--gutter) 2rem;
+}
+
+.nav-panel-image {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0.75rem;
 }
 
 .nav-panel-links {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
     display: flex;
-    gap: clamp(2.5rem, 5vw, 4.5rem);
+    gap: clamp(2rem, 3.5vw, 3rem);
+    width: max-content;
+    max-width: 100%;
 }
 
 .nav-group-title {
@@ -509,12 +528,14 @@ body.homepage .hero-media img {
     list-style: none;
 }
 
+/* Generous rows: each link is as wide as its group and easy to land on. */
 .nav-group a {
     display: block;
-    padding: 0.3125rem 0;
+    padding: 0.4375rem 0;
     font-size: 1.0938rem;
     line-height: 1.35;
     color: var(--text);
+    white-space: nowrap;
 }
 
 /* In the sheet too, pointing at a link lets the others fall back. */
@@ -528,7 +549,7 @@ body.homepage .hero-media img {
 
 .nav-panel-image {
     display: block;
-    width: clamp(20rem, 34vw, 27.5rem);
+    width: clamp(16rem, 26vw, 22.5rem);
     aspect-ratio: 2.2;
     overflow: hidden;
     border-radius: 0.5rem;
@@ -868,7 +889,7 @@ body.homepage .hero-media img {
 
 /* =========================
    Homepage, under the banner: three short bands on the shared frame.
-   Who we are, beside the lab's photos; the research areas in one row
+   Who we are, beside the lab's photos; the research areas as tiles
    (their descriptions are on the Research page); the newest papers as
    pages. Space and surface
    separate the bands; there are no rules between them.
@@ -1000,10 +1021,12 @@ body.homepage .hero-media img {
     transform: translateX(0.25rem);
 }
 
-/* ---- Research: the five areas in one row ----
-   Each is the area's name in serif with one line on what it covers, and
-   leads to its description on the Research page. No boxes or rules; the
-   one under the pointer sits on white. */
+/* ---- Research: five tiles ----
+   An uneven grid of tiles in the lab's violet, two rows, in the manner
+   of the Doudna lab's research areas. Behind each name is a drawing of
+   its subject in lighter tints of the same colour, set to the tile's
+   right and dissolving toward the name. Each tile leads to its
+   description on the Research page. */
 .home-research {
     margin-top: clamp(3.25rem, 5.5vw, 4.5rem);
 }
@@ -1012,49 +1035,93 @@ body.homepage .hero-media img {
     margin-bottom: 0;
 }
 
-/* The row reaches a little past the frame on both sides, so the words
-   stay on the frame's edges while each highlight has room around them
-   and stops short of its neighbour's words. */
-.research-row {
+.research-tiles {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0;
-    margin: 0.75rem -1rem 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 11.75rem;
+    gap: 1rem;
+    margin-top: 1.375rem;
 }
 
-.research-link {
-    display: block;
-    padding: 0.875rem 1rem 1rem;
-    border-radius: 0.625rem;
+.research-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    padding: 1.25rem 1.375rem;
+    border-radius: 0.5rem;
+    background: var(--violet);
+    color: #ffffff;
 }
 
-.research-link:hover {
+.research-tile-1 { grid-column: span 5; }
+.research-tile-2 { grid-column: span 4; }
+.research-tile-3 { grid-column: span 3; }
+.research-tile-4 { grid-column: span 4; }
+.research-tile-5 { grid-column: span 8; }
+
+.research-tile:hover {
     opacity: 1;
-    background: #ffffff;
-    box-shadow: 0 0 0 1px rgba(30, 20, 40, 0.05);
+    background: #523799;
 }
+
+/* The drawing: at the tile's right, full height, fading out toward the
+   name. Under the pointer it draws in a little. */
+.research-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(100%, 25rem);
+    -webkit-mask-image: linear-gradient(to right, transparent 8%, rgba(0, 0, 0, 0.35) 45%, #000 78%);
+    mask-image: linear-gradient(to right, transparent 8%, rgba(0, 0, 0, 0.35) 45%, #000 78%);
+    transform-origin: 70% 50%;
+}
+
+.research-tile-5 .research-art {
+    width: 72%;
+}
+
+.research-tile:hover .research-art {
+    transform: scale(1.05);
+}
+
+.research-art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* One colour, three strengths. */
+.research-art .a { stroke: rgba(255, 255, 255, 0.82); }
+.research-art .b { stroke: rgba(255, 255, 255, 0.46); }
+.research-art .d { stroke: rgba(255, 255, 255, 0.22); }
+.research-art .w { stroke: #ffffff; }
+.research-art .k { stroke: var(--violet); }
+.research-art .f { stroke: none; }
+.research-art .a.f { fill: rgba(255, 255, 255, 0.82); }
+.research-art .b.f { fill: rgba(255, 255, 255, 0.46); }
+.research-art .w.f { fill: #ffffff; }
 
 .research-name {
-    display: block;
+    position: relative;
+    max-width: 15rem;
     font-family: var(--font-serif);
-    font-size: clamp(1.1875rem, 1.6vw, 1.3125rem);
-    line-height: 1.18;
-    color: var(--text);
+    font-size: clamp(1.3125rem, 1.9vw, 1.5625rem);
+    line-height: 1.14;
     text-wrap: balance;
-    transition: color 0.2s ease;
 }
 
-.research-link:hover .research-name {
-    color: var(--accent-page);
-}
-
-.research-gist {
-    display: block;
+.research-arrow {
+    position: relative;
     margin-top: 0.4375rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--muted);
-    text-wrap: pretty;
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+.research-tile:hover .research-arrow {
+    transform: translateX(0.3125rem);
 }
 
 /* ---- Recent publications: the newest papers as pages ----
@@ -1330,9 +1397,16 @@ body.homepage .hero-media img {
 /* Between laptop and phone: research areas three then two to a row;
    four papers, so each page stays a readable size. */
 @media (max-width: 1100px) {
-    .research-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.25rem 0;
+    /* Tiles three then two to a row. */
+    .research-tiles {
+        grid-auto-rows: 10.5rem;
+    }
+
+    .research-tile-1, .research-tile-2, .research-tile-3 { grid-column: span 4; }
+    .research-tile-4, .research-tile-5 { grid-column: span 6; }
+
+    .research-tile-5 .research-art {
+        width: min(100%, 25rem);
     }
 
     .paper-row {
@@ -1357,24 +1431,22 @@ body.homepage .hero-media img {
         gap: 1.75rem 1.125rem;
     }
 
-    /* Research areas run down the page, name then line. */
-    .research-row {
-        grid-template-columns: 1fr;
-        gap: 0.125rem;
-        margin-inline: -0.75rem;
+    /* Tiles two to a row, the last across both. */
+    .research-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: 9.5rem;
+        gap: 0.75rem;
     }
 
-    .research-link {
-        padding: 0.75rem;
+    .research-tile {
+        padding: 1rem;
     }
+
+    .research-tile-1, .research-tile-2, .research-tile-3, .research-tile-4 { grid-column: span 1; }
+    .research-tile-5 { grid-column: 1 / -1; }
 
     .research-name {
-        font-size: 1.25rem;
-    }
-
-    .research-gist {
-        margin-top: 0.1875rem;
-        font-size: 0.9375rem;
+        font-size: 1.1875rem;
     }
 
     .paper-title {
@@ -2165,8 +2237,10 @@ body.homepage .hero-media img {
 }
 
 /* =========================
-   Research Page: each area's name in serif on the left, its description
-   on the right. Space separates the areas; nothing is ruled or boxed.
+   Research Page: each area has its name and its drawing (on a violet
+   plate, as on the homepage's tiles) on the left; on the right, its
+   description and up to three related papers. Space separates the
+   areas; nothing is ruled.
 ========================= */
 
 .research-page {
@@ -2176,13 +2250,13 @@ body.homepage .hero-media img {
 
 .research-areas {
     display: grid;
-    gap: clamp(2rem, 3.6vw, 2.75rem);
+    gap: clamp(2.5rem, 4.5vw, 3.5rem);
 }
 
 .research-area {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
+    grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+    gap: 1.25rem clamp(2rem, 5vw, 4.5rem);
     align-items: start;
     scroll-margin-top: calc(var(--header-h) + 2rem);
 }
@@ -2198,7 +2272,24 @@ body.homepage .hero-media img {
     text-wrap: balance;
 }
 
-.research-area p {
+/* The drawing, on a plate of the lab's violet. */
+.research-plate {
+    position: relative;
+    max-width: 22rem;
+    aspect-ratio: 240 / 120;
+    margin-top: 1.125rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--violet);
+}
+
+.research-plate .research-art {
+    width: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.research-area-body p {
     margin: 0.25rem 0 0;
     font-size: 1.0625rem;
     line-height: 1.65;
@@ -2206,7 +2297,45 @@ body.homepage .hero-media img {
     text-wrap: pretty;
 }
 
-/* Arriving from the homepage row, the chosen area's name shows in violet. */
+/* Related papers: the title, then the journal and year. */
+.research-papers {
+    margin-top: 1.375rem;
+}
+
+.research-papers .research-papers-title {
+    margin: 0 0 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.research-papers ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.research-papers li {
+    padding: 0.3125rem 0;
+    font-family: var(--font-serif);
+    font-size: 1.125rem;
+    line-height: 1.3;
+    color: var(--text);
+}
+
+.research-papers a:hover {
+    opacity: 1;
+    color: var(--accent-page);
+}
+
+.research-paper-venue {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Arriving from the homepage or the menu, the chosen area's name shows in violet. */
 .research-area:target h2 {
     color: var(--accent-page);
 }
@@ -2226,6 +2355,15 @@ body.homepage .hero-media img {
 @media (max-width: 760px) {
     .research-area {
         grid-template-columns: 1fr;
+    }
+
+    .research-plate {
+        max-width: none;
+        aspect-ratio: 240 / 96;
+    }
+
+    .research-paper-venue {
+        white-space: normal;
     }
 }
 
@@ -3914,7 +4052,6 @@ a, a *, a::before, a::after,
 button, button *, button::before, button::after,
 summary, summary::before, select, input,
 .pub-item, .pub-search,
-.research-link, .research-link *,
 .person-card *, .person-photo::after,
 .tool-card *,
 .home-faces img {
@@ -3924,6 +4061,8 @@ summary, summary::before, select, input,
 }
 
 .paper-card .paper-page,
+.research-tile .research-art,
+.research-tile .research-arrow,
 .gallery-item img,
 .gallery-item figcaption,
 .text-link span,
