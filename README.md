@@ -95,9 +95,9 @@ Everything but `name` is optional. Keep the description to a sentence or two. Th
 
 ### Edit the research areas
 
-The full descriptions are on the Research page, [`research/index.html`](research/index.html): one `<section class="research-area">` per area, with its name, its drawing and its text. The homepage shows the same five as tiles in shades of the banner's plum, one tall and four around it ([`index.html`](index.html), `.research-tile-1` to `-5`; the shades and places are set in `css/style.css`): the name over the drawing, linking to that area's `id` on the Research page. The menu's Research sheet lists them too (`NAV` in `js/components.js`). Keep the three in step when an area is added or renamed. To use a real image instead of a drawing, put an `<img>` in place of the `<svg>` inside `.research-art`.
+Each research area has a page of its own: `research/<id>/index.html` (`epilepsy-mechanisms`, `computational-neuroscience`, `novel-therapies`, `care-access-ethics`, `surgery-outcomes`), with its name over its drawing, its description, its related papers and links to the other areas. [`research/index.html`](research/index.html) lists the five; the homepage shows them as tiles ([`index.html`](index.html), `.research-tile-1` to `-5`); and the menu's Research sheet lists them (`NAV` in `js/components.js`). To change an area's text, edit its own page. To add or rename an area, update all four places (and the "Other research areas" tiles at the foot of each area's page). To use a real image instead of a drawing, put an `<img>` in place of the `<svg>` inside `.research-art`.
 
-**Related papers.** Under each area the Research page lists up to three papers. A paper is listed when its entry in `data/publications.json` has `"area"` set to that section's `id`: `"epilepsy-mechanisms"`, `"computational-neuroscience"`, `"novel-therapies"`, `"care-access-ethics"` or `"surgery-outcomes"`. The newest three with the tag are shown, so tagging a new paper replaces the oldest.
+**Related papers.** An area's page lists every paper whose entry in `data/publications.json` has `"area"` set to that area's id, newest first. Tag a paper to make it appear; an area with no tagged papers simply shows none.
 
 ### Email addresses
 
@@ -105,7 +105,7 @@ Do not write an address as a `mailto:` link or as `name@domain` in a page: addre
 
 ### Edit the navigation, header, or footer
 
-These are shared across every page as web components in [`js/components.js`](js/components.js). The `NAV` list at the top holds the menu: each item has its label and page, the groups of links shown in the sheet that rolls down when the item is pointed at (wide screens with a mouse), and optionally a picture for the sheet (880×400px, in `assets/img/menu/`). Edit it once and the header, the sheet, the phone menu and the footer all follow.
+These are shared across every page as web components in [`js/components.js`](js/components.js). The `NAV` list at the top holds the menu: each item has its label and page, and the groups of links shown in the sheet that rolls down when the item is pointed at (wide screens with a mouse). Edit it once and the header, the sheet, the phone menu and the footer all follow.
 
 ## Project structure
 
@@ -113,7 +113,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 .
 ├── index.html          # Home (hero; then who we are, a row of research areas, newest papers)
 ├── 404.html            # Shown for any address that does not exist
-├── research/           # /research/
+├── research/           # /research/ and a page per area (/research/novel-therapies/ …)
 ├── people/             # /people/
 ├── publications/       # /publications/
 ├── software/           # /software/
@@ -126,7 +126,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 │   ├── people.js       # Renders the team grid + bio modal
 │   ├── publications.js # Renders the bibliography (and the homepage's newest papers)
 │   ├── software.js     # Renders the software page
-│   ├── research.js     # Lists each research area's related papers
+│   ├── research.js     # Lists a research area's related papers on its page
 │   └── gallery.js      # Gallery/Timeline views, photo viewer
 ├── data/
 │   ├── people.json
@@ -166,4 +166,4 @@ The site deploys automatically from the `main` branch via GitHub Pages.
 
 There is no manual deploy step.
 
-**When you change `css/style.css`, any file in `js/`, or replace a logo/favicon image under the same name,** bump the `?v=` number on its `<link>`/`<script>`/`<img>` references in every page (and in `js/components.js` for header/footer logos) (e.g. `?v=20261006` → `?v=20261020`). GitHub Pages lets browsers reuse those files for 10 minutes, so without a new number a returning visitor can see the new page with the old styles. The custom domain and HTTPS are already configured in the repository's **Settings → Pages**.
+**When you change `css/style.css`, any file in `js/`, or replace a logo/favicon image under the same name,** bump the `?v=` number on its `<link>`/`<script>`/`<img>` references in every page (including the research area pages under `research/`) (and in `js/components.js` for header/footer logos) (e.g. `?v=20261006` → `?v=20261020`). GitHub Pages lets browsers reuse those files for 10 minutes, so without a new number a returning visitor can see the new page with the old styles. The custom domain and HTTPS are already configured in the repository's **Settings → Pages**.
