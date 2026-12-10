@@ -991,7 +991,7 @@ body.homepage .hero-media img {
     --art-hi: #C9BBFA;          /* the drawings: three lighter shades of the plum */
     --art-mid: #8E79DA;
     --art-low: #54408F;
-    --art-accent: #6FD3C5;      /* one detail per drawing, and the tiles' arrows: the site's teal, lightened for the plum */
+    --art-accent: #6FD3C5;      /* the tiles' arrows only: the site's teal, lightened for the plum. The drawings stay in the purples above. */
 }
 
 .home-research {
@@ -1083,11 +1083,6 @@ body.homepage .hero-media img {
 .research-art .a.f { fill: var(--art-hi); }
 .research-art .b.f { fill: var(--art-mid); }
 .research-art .w.f { fill: var(--art-hi); }
-
-/* The one detail each drawing turns on (the net's nucleus, the stain's
-   slider, the bright fibre, the centre, the seizure) is in teal. */
-.research-art .t { stroke: var(--art-accent); }
-.research-art .t.f { stroke: none; fill: var(--art-accent); }
 
 /* A small teal arrow in the corner says the tile leads somewhere. */
 .research-go {
@@ -1465,78 +1460,6 @@ body.homepage .hero-media img {
     color: var(--text);
 }
 
-/* ---- First pages: a row that scrolls sideways ---- */
-.pub-pages {
-    position: relative;
-    margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
-    container-type: inline-size;     /* the row reserves its height from this width */
-}
-
-.pub-pages[hidden] {
-    display: none;
-}
-
-.pub-pages-row {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 5 * 1rem) / 6);
-    gap: 1rem;
-    margin: -0.75rem -0.5rem -1.25rem;       /* room for the pages' lift and shadow */
-    padding: 0.75rem 0.5rem 1.25rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 0.5rem;
-    scrollbar-width: none;
-    /* Held open at its final height (a page, its two-line caption, the
-       padding) while the list loads, so nothing below jumps. */
-    min-height: calc((100cqw - 5rem) / 6 * 1.2 + 4.9rem);
-    box-sizing: border-box;
-}
-
-.pub-pages-row::-webkit-scrollbar {
-    display: none;
-}
-
-.pub-pages-row .paper-card {
-    scroll-snap-align: start;
-}
-
-.pub-pages-row .paper-title {
-    display: none;                   /* the title is on the page, and in the list below */
-}
-
-.pub-pages-row .paper-venue {
-    margin-top: 0.625rem;
-}
-
-.pub-pages-nav {
-    position: absolute;
-    top: calc(50% - 2.5rem);
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: #ffffff;
-    color: var(--text);
-    box-shadow: 0 0 0 1px rgba(30, 20, 40, 0.08), 0 0.5rem 1.25rem -0.5rem rgba(30, 20, 40, 0.35);
-    cursor: default;
-    transition: color 0.2s ease;
-}
-
-.pub-pages-nav:hover {
-    color: var(--accent-page);
-}
-
-.pub-pages-nav.is-prev { left: -1.375rem; }
-.pub-pages-nav.is-next { right: -1.375rem; }
-
-.pub-pages-nav[hidden] {
-    display: none;
-}
-
 /* ---- Filter and search ---- */
 .pub-tools {
     display: flex;
@@ -1902,26 +1825,7 @@ body.homepage .hero-media img {
    Responsive Publications
 ========================= */
 
-@media (max-width: 1100px) {
-    .pub-pages-row {
-        grid-auto-columns: calc((100% - 3 * 1rem) / 4.4);
-        min-height: calc((100cqw - 3rem) / 4.4 * 1.2 + 4.9rem);
-    }
-
-    .pub-pages-nav {
-        display: none;               /* the row is swiped or scrolled directly */
-    }
-}
-
 @media (max-width: 760px) {
-    .pub-pages-row {
-        grid-auto-columns: 40%;
-        min-height: calc((100cqw + 2 * var(--gutter)) * 0.4 * 1.2 + 4.9rem);
-        margin-inline: calc(-1 * var(--gutter));
-        padding-inline: var(--gutter);
-        scroll-padding-inline: var(--gutter);
-    }
-
     .pub-search {
         flex: 1 1 100%;
         order: -1;

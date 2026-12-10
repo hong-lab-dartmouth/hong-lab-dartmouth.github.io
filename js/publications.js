@@ -161,35 +161,6 @@ async function loadPublications() {
     container.appendChild(yearDiv);
   });
 
-  /* ---- First pages across the top ---- */
-  const strip = document.getElementById('pub-pages');
-  const stripRow = document.getElementById('pub-pages-row');
-  const withPages = data.years.flatMap((g) => g.items.filter((p) => p.image).map((p) => [p, g.year]));
-  if (strip && withPages.length < 3) strip.hidden = true;
-  else if (strip) {
-    withPages.forEach(([pub, year]) => {
-      const card = pageCard(pub, year, 'p');
-      card.setAttribute('role', 'listitem');
-      stripRow.appendChild(card);
-    });
-
-    // Arrows appear only while there is more of the row in that direction.
-    const prev = document.getElementById('pub-pages-prev');
-    const next = document.getElementById('pub-pages-next');
-    const sync = () => {
-      const max = stripRow.scrollWidth - stripRow.clientWidth;
-      prev.hidden = stripRow.scrollLeft < 8;
-      next.hidden = stripRow.scrollLeft > max - 8;
-    };
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const step = (dir) => stripRow.scrollBy({ left: dir * stripRow.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
-    prev.addEventListener('click', () => step(-1));
-    next.addEventListener('click', () => step(1));
-    stripRow.addEventListener('scroll', sync, { passive: true });
-    window.addEventListener('resize', sync);
-    sync();
-  }
-
   /* ---- Filter and search ---- */
   const search = document.getElementById('pub-search');
   const count = document.getElementById('pub-count');

@@ -67,7 +67,7 @@ To add something by hand (for example a paper that is not in PubMed), add an ite
 
 "Hong J" is bolded automatically in the author list.
 
-**First pages.** The homepage shows the five newest papers as pages, and the Publications page shows a row of first pages across the top. An entry with an `"image"` shows that picture; on the homepage one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
+**First pages.** The homepage shows the five newest papers as pages. An entry with an `"image"` shows that picture; one without shows a plain sheet with the journal's name. (The Publications page itself is a plain list, without pages.) To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
 
 **Journal badges and links.** Each row on the Publications page has a round badge with the journal's standard abbreviation (the entry's `"abbr"`, e.g. `"J Neurosurg"`; without one the full name is used) and links to the publisher, to PubMed (from `"pmid"`) and to the free full text in PubMed Central (from `"pmcid"`, if there is one). The sync fills in all three fields.
 
