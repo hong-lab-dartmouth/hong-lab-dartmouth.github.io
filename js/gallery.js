@@ -165,6 +165,13 @@
   if (!stream || !firstYear) return;
 
   const entries = Array.from(stream.querySelectorAll('.tl-entry'));
+  // Sides alternate within a year, left first, so the earlier of a pair is
+  // always the one that starts higher.
+  let n = 0;
+  Array.from(stream.children).forEach((el) => {
+    if (el.classList.contains('tl-year')) n = 0;
+    else if (el.classList.contains('tl-entry')) { el.classList.add(n % 2 ? 'tl-right' : 'tl-left'); n += 1; }
+  });
   let ticking = false;
   const update = () => {
     ticking = false;

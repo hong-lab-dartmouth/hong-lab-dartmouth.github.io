@@ -9,10 +9,11 @@
    page had painted and push everything down).
    ============================================================= */
 
-// The menu, shared by the header and the footer. Each item opens a sheet
-// under the bar (wide screens with a mouse) with that section's own
-// links, in groups. On phones and in the footer only the top-level links
-// are used. A link's third value marks it as external.
+// The menu, shared by the header and the footer. An item with "groups"
+// opens a sheet under the bar (wide screens with a mouse) with that
+// section's own links; one without is a plain link. On phones and in the
+// footer only the top-level links are used. A link's third value marks it
+// as external.
 const YEAR = new Date().getFullYear();
 const NAV = [
   { label: 'Research', href: '/research/',
@@ -49,11 +50,8 @@ const NAV = [
       ['VirtualPNN', '/software/'],
       ['All repositories on GitHub', 'https://github.com/hong-lab-dartmouth', true],
     ] }] },
-  { label: 'Gallery', href: '/gallery/',
-    groups: [{ links: [
-      ['Mosaic', '/gallery/#mosaic'],
-      ['Timeline', '/gallery/#timeline'],
-    ] }] },
+  // No sheet: Mosaic and Timeline are two views of the one page, chosen on it.
+  { label: 'Gallery', href: '/gallery/' },
   { label: 'Contact', href: '/contact/',
     groups: [{ links: [
       ['Find the lab', '/contact/'],
@@ -81,8 +79,8 @@ const navPanel = (item, i) => `
 
 const navItems = () => NAV.map((item, i) => `
   <li>
-    <a class="nav-top" href="${item.href}"${isCurrent(item.href) ? ' aria-current="page"' : ''} aria-expanded="false" aria-controls="nav-panel-${i}">${item.label}</a>
-    ${navPanel(item, i)}
+    <a class="nav-top" href="${item.href}"${isCurrent(item.href) ? ' aria-current="page"' : ''}${item.groups ? ` aria-expanded="false" aria-controls="nav-panel-${i}"` : ''}>${item.label}</a>
+    ${item.groups ? navPanel(item, i) : ''}
   </li>`).join('');
 
 const footerItems = () => NAV.map((item) => `<li><a href="${item.href}">${item.label}</a></li>`).join('');
@@ -147,6 +145,10 @@ customElements.define('site-header', class extends HTMLElement {
       clearTimeout(opening);
       if (active === li) return;
       const panel = li.querySelector('.nav-panel');
+      // A plain link has nothing to show, so the sheet rolls up: after the
+      // same short grace as leaving the bar, so that a pointer crossing it
+      // on the way to the next item does not close and reopen the sheet.
+      if (!panel) { closing = setTimeout(closeMenu, 140); return; }
       // The links go straight under the word being pointed at, so the
       // pointer only has to drop down (kept inside the page frame).
       const links = panel.querySelector('.nav-panel-links');
@@ -159,7 +161,7 @@ customElements.define('site-header', class extends HTMLElement {
       links.style.marginLeft = `${Math.max(0, Math.min(want, frameRight - box.width - box.left))}px`;
       items.forEach((item) => {
         item.classList.toggle('is-active', item === li);
-        item.querySelector('.nav-top').setAttribute('aria-expanded', String(item === li));
+        if (item.querySelector('.nav-panel')) item.querySelector('.nav-top').setAttribute('aria-expanded', String(item === li));
       });
       active = li;
       header.classList.add('menu-open');
@@ -174,7 +176,7 @@ customElements.define('site-header', class extends HTMLElement {
       sheet.style.height = '';
       items.forEach((item) => {
         item.classList.remove('is-active');
-        item.querySelector('.nav-top').setAttribute('aria-expanded', 'false');
+        if (item.querySelector('.nav-panel')) item.querySelector('.nav-top').setAttribute('aria-expanded', 'false');
       });
     };
     items.forEach((li) => {
