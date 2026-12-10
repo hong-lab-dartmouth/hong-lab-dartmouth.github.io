@@ -7,7 +7,10 @@
    Publications page: every paper, grouped by year, with
    - a row of first pages across the top (the entries that have an image),
    - a filter (all papers, or those with the PI as first or senior author),
-   - a search across titles, authors, journals and years. */
+   - a search across titles, authors, journals and years,
+   - beside each paper, its links (the publisher, PubMed, and the free
+     full text in PubMed Central if there is one) and a round badge with
+     the journal's standard abbreviation. */
 
 const PI = 'Hong J';
 
@@ -19,6 +22,28 @@ const splitVenue = (venue) => {
   return [m[1], m[2] || ''];
 };
 const primaryLink = (pub) => (pub.links && pub.links[0] ? pub.links[0].url : null);
+
+// Every way to the paper: the links in the file, then PubMed and PubMed Central.
+const allLinks = (pub) => {
+  const links = (pub.links || []).slice();
+  const has = (re) => links.some((l) => re.test(l.url));
+  if (pub.pmid && !has(/pubmed\.ncbi/)) links.push({ label: 'PubMed', url: `https://pubmed.ncbi.nlm.nih.gov/${pub.pmid}/` });
+  if (pub.pmcid && !has(/pmc\.ncbi|\/pmc\//)) links.push({ label: 'Free full text', url: `https://pmc.ncbi.nlm.nih.gov/articles/${pub.pmcid}/` });
+  return links;
+};
+
+// The journal badge: the abbreviation in a circle, its ring in one of a few
+// colours (always the same one for a given journal), the type sized to fit.
+const RINGS = ['#3E8E88', '#8B6FE0', '#C4506F', '#C9923A', '#4A86C9'];
+function badge(pub, journal) {
+  const text = pub.abbr || journal;
+  const words = text.split(/\s+/);
+  const longest = Math.max(...words.map((w) => w.length));
+  const size = longest >= 15 ? 0.625 : longest >= 13 ? 0.6875 : longest >= 10 ? 0.8125 : text.length > 20 ? 0.75 : text.length <= 7 ? 1.125 : 0.9375;
+  let hash = 0;
+  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) % 9973;
+  return `<span class="pub-badge" style="--ring:${RINGS[hash % RINGS.length]};font-size:${size}rem" aria-hidden="true">${text}</span>`;
+}
 
 function pageCard(pub, year, tag) {
   const [journal] = splitVenue(pub.venue);
@@ -92,25 +117,19 @@ async function loadPublications() {
 
       const side = document.createElement('div');
       side.className = 'pub-side';
-      if (pub.image && href) {
-        // The page repeats the title's link, so it stays out of the tab order.
-        side.insertAdjacentHTML('beforeend',
-          `<a class="pub-thumb" href="${href}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="/${pub.image}" alt="" width="600" height="720" loading="lazy" decoding="async"></a>`);
-      }
-      if (pub.links && pub.links.length) {
-        const links = document.createElement('div');
-        links.className = 'pub-links';
-        pub.links.forEach((link) => {
-          const a = document.createElement('a');
-          a.href = link.url;
-          a.className = 'pub-link';
-          a.textContent = link.label;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
-          links.appendChild(a);
-        });
-        side.appendChild(links);
-      }
+      const links = document.createElement('div');
+      links.className = 'pub-links';
+      allLinks(pub).forEach((link) => {
+        const a = document.createElement('a');
+        a.href = link.url;
+        a.className = 'pub-link';
+        a.textContent = link.label;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        links.appendChild(a);
+      });
+      side.appendChild(links);
+      side.insertAdjacentHTML('beforeend', badge(pub, journal));
       article.appendChild(side);
       list.appendChild(article);
 

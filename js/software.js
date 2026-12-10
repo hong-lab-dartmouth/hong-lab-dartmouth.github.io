@@ -1,6 +1,7 @@
-/* Software page, from data/software.json: one panel per tool with what
-   it does, a few facts (language, licences), links to the repository,
-   the commands to get started (with a copy button) and how to cite it. */
+/* Software page, from data/software.json: one short panel per tool with
+   its name, what it does in a line or two, a few facts (language,
+   licences) and links to the repository. The commands to get started
+   and how to cite it open on request, so the panel stays light. */
 
 async function loadSoftware() {
   const section = document.getElementById('software-section');
@@ -16,19 +17,21 @@ async function loadSoftware() {
     if (text != null) node.textContent = text;
     return node;
   };
+  const more = (label) => {
+    const details = el('details', 'tool-more');
+    details.appendChild(el('summary', null, label));
+    return details;
+  };
 
   (data.tools || []).forEach((tool) => {
     const card = el('article', 'tool-card');
+
     const body = el('div', 'tool-body');
     body.appendChild(el('h2', 'tool-name', tool.name));
     if (tool.tagline) body.appendChild(el('p', 'tool-tagline', tool.tagline));
     [].concat(tool.description || []).forEach((p) => body.appendChild(el('p', 'tool-desc', p)));
-
-    if (tool.facts && tool.facts.length) {
-      const facts = el('ul', 'tool-facts');
-      tool.facts.forEach((f) => facts.appendChild(el('li', null, f)));
-      body.appendChild(facts);
-    }
+    if (tool.facts && tool.facts.length) body.appendChild(el('p', 'tool-facts', tool.facts.join(' \u00b7 ')));
+    card.appendChild(body);
 
     if (tool.links && tool.links.length) {
       const links = el('div', 'tool-links');
@@ -39,15 +42,13 @@ async function loadSoftware() {
         a.rel = 'noopener noreferrer';
         links.appendChild(a);
       });
-      body.appendChild(links);
+      card.appendChild(links);
     }
-    card.appendChild(body);
 
-    const side = el('div', 'tool-side');
+    const extra = el('div', 'tool-extra');
     if (tool.quickstart && tool.quickstart.length) {
+      const details = more('Quick start');
       const block = el('div', 'tool-code');
-      const bar = el('div', 'tool-code-bar');
-      bar.appendChild(el('span', null, 'Get started'));
       const copy = el('button', 'tool-copy', 'Copy');
       copy.type = 'button';
       copy.addEventListener('click', async () => {
@@ -59,20 +60,20 @@ async function loadSoftware() {
         }
         setTimeout(() => { copy.textContent = 'Copy'; }, 1800);
       });
-      bar.appendChild(copy);
-      block.appendChild(bar);
+      block.appendChild(copy);
       const pre = el('pre');
       tool.quickstart.forEach((line) => pre.appendChild(el('code', null, line)));
       block.appendChild(pre);
-      side.appendChild(block);
+      details.appendChild(block);
+      extra.appendChild(details);
     }
     if (tool.citation) {
-      const cite = el('p', 'tool-cite');
-      cite.appendChild(el('strong', null, 'Cite '));
-      cite.appendChild(document.createTextNode(tool.citation));
-      side.appendChild(cite);
+      const details = more('How to cite');
+      details.appendChild(el('p', 'tool-cite', tool.citation));
+      extra.appendChild(details);
     }
-    card.appendChild(side);
+    if (extra.children.length) card.appendChild(extra);
+
     section.appendChild(card);
   });
 }

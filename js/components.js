@@ -113,7 +113,7 @@ customElements.define('site-footer', class extends HTMLElement {
 
           <nav class="footer-col" aria-label="Footer navigation">
             <h2>Explore</h2>
-            <ul>${navItems(NAV)}</ul>
+            <ul>${navItems(NAV)}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
           </nav>
 
           <nav class="footer-col" aria-label="Affiliations">
