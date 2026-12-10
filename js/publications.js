@@ -10,8 +10,9 @@
    - a search across titles, authors, journals and years,
    - a "Jump to year" menu that glides down the page to that year,
    - beside each paper, its links (the publisher, PubMed, and the free
-     full text in PubMed Central if there is one) and a round badge with
-     the journal's standard abbreviation. */
+     full text in PubMed Central if there is one) and a round badge: the
+     journal's logo if data/journal-logos.json has one, otherwise its
+     standard abbreviation, typeset. */
 
 const PI = 'Hong J';
 
@@ -36,8 +37,12 @@ const allLinks = (pub) => {
 // The journal badge: the abbreviation in a circle, its ring in one of a few
 // colours (always the same one for a given journal), the type sized to fit.
 const RINGS = ['#3E8E88', '#8B6FE0', '#C4506F', '#C9923A', '#4A86C9'];
-function badge(pub, journal) {
+function badge(pub, journal, logos) {
   const text = pub.abbr || journal;
+  const logo = logos[text];
+  if (logo && logo.file) {
+    return `<span class="pub-badge has-logo" aria-hidden="true"><img src="/${logo.file}" alt="" loading="lazy" decoding="async"></span>`;
+  }
   const words = text.split(/\s+/);
   const longest = Math.max(...words.map((w) => w.length));
   const size = longest >= 15 ? 0.625 : longest >= 13 ? 0.6875 : longest >= 10 ? 0.8125 : text.length > 20 ? 0.75 : text.length <= 7 ? 1.125 : 0.9375;
@@ -82,6 +87,11 @@ async function loadPublications() {
 
   /* ---- Publications page ---- */
   const all = data.years.flatMap((g) => g.items);
+  // Journal logos are optional: without the file, every badge is typeset.
+  const logos = await fetch('/data/journal-logos.json')
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((j) => j.logos || {})
+    .catch(() => ({}));
 
   // "51 papers and 1 preprint, 2012 to 2026", counted from the data.
   const summary = document.getElementById('pub-summary');
@@ -131,7 +141,7 @@ async function loadPublications() {
         links.appendChild(a);
       });
       side.appendChild(links);
-      side.insertAdjacentHTML('beforeend', badge(pub, journal));
+      side.insertAdjacentHTML('beforeend', badge(pub, journal, logos));
       article.appendChild(side);
       list.appendChild(article);
 

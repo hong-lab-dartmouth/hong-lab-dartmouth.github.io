@@ -1,0 +1,29 @@
+{
+  "_note": "Journal logos shown in the round badges on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. These files are from Wikimedia Commons; each entry records its source and licence. Logos are trademarks of their owners.",
+  "logos": {
+    "PLOS Digit Health": {
+      "file": "assets/logos/journals/plos.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:PLOS_logo_2012_(semi-crop).svg",
+      "licence": "CC BY 3.0",
+      "mark": "publisher family"
+    },
+    "Proc SPIE Int Soc Opt Eng": {
+      "file": "assets/logos/journals/spie.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
+      "licence": "Public domain",
+      "mark": "publisher family"
+    },
+    "J Biomed Opt": {
+      "file": "assets/logos/journals/spie.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
+      "licence": "Public domain",
+      "mark": "publisher family"
+    },
+    "IEEE Trans Biomed Eng": {
+      "file": "assets/logos/journals/ieee.svg",
+      "source": "https://commons.wikimedia.org/wiki/File:IEEE_logo.svg",
+      "licence": "Public domain",
+      "mark": "publisher family"
+    }
+  }
+}
