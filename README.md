@@ -85,13 +85,13 @@ Add an object to the `tools` array in `data/software.json`:
   "tagline": "One line on what it does",
   "description": ["A paragraph on what it is.", "A paragraph on what is in the repository and what it is for."],
   "facts": ["Python and PyTorch", "Code: MIT"],
-  "links": [{ "label": "View on GitHub", "url": "https://github.com/hong-lab-dartmouth/..." }],
+  "links": [{ "label": "View on GitHub", "icon": "github", "url": "https://github.com/hong-lab-dartmouth/..." }, { "label": "Documentation", "url": "https://..." }],
   "quickstart": ["git clone ...", "python run.py"],
   "citation": "Authors. Title. Journal, year."
 }
 ```
 
-Everything but `name` is optional. Keep the description to a sentence or two. The first link is drawn as the main button; `quickstart` (the commands) and `citation` stay folded under "Quick start" and "How to cite" until someone opens them.
+Everything but `name` is optional. Keep the description to a sentence or two. A link with `"icon": "github"` is drawn as the GitHub logo (its label becomes the tooltip); the others are text links; `quickstart` (the commands) and `citation` stay folded under "Quick start" and "How to cite" until someone opens them.
 
 ### Edit the research areas
 
