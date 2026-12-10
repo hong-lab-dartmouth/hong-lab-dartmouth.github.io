@@ -1033,9 +1033,8 @@ body.homepage .hero-media img {
 .research-tile-4 { grid-column: 5 / span 3; grid-row: 2; }
 .research-tile-5 { grid-column: 8 / span 5; grid-row: 2; }
 
-/* The tiles rest a little faded and come to full strength under the
-   pointer, which stays an arrow. (Only where there is a pointer to hover
-   with: on touch screens they are always at full strength.) */
+/* Under the pointer a tile's drawing draws in a little; nothing else
+   changes, and the pointer stays an arrow. */
 .research-tile,
 .area-tile {
     cursor: default;
@@ -1044,13 +1043,6 @@ body.homepage .hero-media img {
 .research-tile:hover,
 .area-tile:hover {
     opacity: 1;
-}
-
-@media (hover: hover) {
-    .research-tile:not(:hover),
-    .area-tile:not(:hover) {
-        opacity: 0.78;
-    }
 }
 
 .area-row:hover .area-row-plate {
@@ -1082,7 +1074,7 @@ body.homepage .hero-media img {
 }
 
 .research-tile:hover .research-art {
-    transform: scale(1.05);
+    transform: scale(1.06);
 }
 
 .research-art svg {
@@ -1109,17 +1101,6 @@ body.homepage .hero-media img {
     font-size: clamp(1.25rem, 1.8vw, 1.5rem);
     line-height: 1.14;
     text-wrap: balance;
-}
-
-.research-arrow {
-    position: relative;
-    margin-top: 0.4375rem;
-    font-size: 1.125rem;
-    line-height: 1;
-}
-
-.research-tile:hover .research-arrow {
-    transform: translateX(0.3125rem);
 }
 
 /* ---- Recent publications: the newest papers as pages ----
@@ -2469,11 +2450,7 @@ body.homepage .hero-media img {
 
 .area-tile:hover .research-art,
 .area-row:hover .research-art {
-    transform: scale(1.05);
-}
-
-.area-tile:hover .research-arrow {
-    transform: translateX(0.3125rem);
+    transform: scale(1.06);
 }
 
 .research-next {
@@ -4258,9 +4235,7 @@ summary, summary::before, select, input,
 
 .paper-card .paper-page,
 .research-tile .research-art,
-.research-tile .research-arrow,
 .area-tile .research-art,
-.area-tile .research-arrow,
 .area-row .research-art,
 .gallery-item img,
 .gallery-item figcaption,
@@ -4274,12 +4249,10 @@ summary, summary::before, select, input,
     transition-delay: 0s !important;
 }
 
-/* The bar's words, and the research tiles, fall back and return as
-   scale.com's menu does (0.2s, easing out). */
+/* The bar's words fall back and return as scale.com's menu does (0.2s,
+   easing out). */
 .main-nav .nav-top,
-.nav-group a,
-.research-tile,
-.area-tile {
+.nav-group a {
     transition-duration: 0.2s !important;
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
 }
