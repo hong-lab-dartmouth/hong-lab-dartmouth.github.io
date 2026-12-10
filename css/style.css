@@ -1785,6 +1785,12 @@ body.homepage .hero-media img {
     object-fit: contain;
 }
 
+/* A wordmark drawn in white sits on a dark plate instead. */
+.pub-logo.is-dark {
+    background: var(--ink);
+    box-shadow: none;
+}
+
 /* A journal with a compact emblem on file shows it on a white disc. */
 .pub-badge.has-logo {
     padding: 0.5625rem;

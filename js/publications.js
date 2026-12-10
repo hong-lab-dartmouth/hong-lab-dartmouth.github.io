@@ -43,7 +43,7 @@ function badge(pub, journal, logos) {
   const logo = logos[text];
   if (logo && logo.file) {
     // A compact emblem sits on a white disc; a wordmark is shown as it is, on a white plate.
-    const cls = logo.shape === 'wide' ? 'pub-logo' : 'pub-badge has-logo';
+    const cls = logo.shape === 'wide' ? `pub-logo${logo.dark ? ' is-dark' : ''}` : 'pub-badge has-logo';
     return `<span class="${cls}" aria-hidden="true"><img src="/${logo.file}" alt="" loading="lazy" decoding="async"></span>`;
   }
   const words = text.split(/\s+/);
