@@ -386,7 +386,7 @@ body.homepage .hero-media img {
    sheet down from the bar with that section's links and a picture,
    while the other words fall back to 30%. Moving along the bar keeps
    the one sheet open: it changes height to fit as its contents swap.
-   The pointer stays an arrow over the bar. components.js drives it. */
+   components.js drives it. */
 .main-nav .nav-top {
     display: inline-block;
     padding: 0.5rem 0.875rem;
@@ -394,7 +394,6 @@ body.homepage .hero-media img {
     font-size: 1rem;
     font-weight: 500;
     letter-spacing: 0;
-    cursor: default;
 }
 
 .main-nav .nav-top:hover {
@@ -992,6 +991,7 @@ body.homepage .hero-media img {
     --art-hi: #C9BBFA;          /* the drawings: three lighter shades of the plum */
     --art-mid: #8E79DA;
     --art-low: #54408F;
+    --art-accent: #6FD3C5;      /* one detail per drawing, and the tiles' arrows: the site's teal, lightened for the plum */
 }
 
 .home-research {
@@ -1028,13 +1028,8 @@ body.homepage .hero-media img {
 .research-tile-4 { grid-column: 5 / span 3; grid-row: 2; }
 .research-tile-5 { grid-column: 8 / span 5; grid-row: 2; }
 
-/* Under the pointer a tile's drawing draws in a little; nothing else
-   changes, and the pointer stays an arrow. */
-.research-tile,
-.area-tile {
-    cursor: default;
-}
-
+/* Under the pointer a tile's drawing draws in a little and its arrow
+   moves on. */
 .research-tile:hover,
 .area-tile:hover {
     opacity: 1;
@@ -1088,6 +1083,26 @@ body.homepage .hero-media img {
 .research-art .a.f { fill: var(--art-hi); }
 .research-art .b.f { fill: var(--art-mid); }
 .research-art .w.f { fill: var(--art-hi); }
+
+/* The one detail each drawing turns on (the net's nucleus, the stain's
+   slider, the bright fibre, the centre, the seizure) is in teal. */
+.research-art .t { stroke: var(--art-accent); }
+.research-art .t.f { stroke: none; fill: var(--art-accent); }
+
+/* A small teal arrow in the corner says the tile leads somewhere. */
+.research-go {
+    position: absolute;
+    right: 1.125rem;
+    bottom: 1rem;
+    font-size: 1.1875rem;
+    line-height: 1;
+    color: var(--art-accent);
+}
+
+.research-tile:hover .research-go,
+.area-tile:hover .research-go {
+    transform: translateX(0.25rem);
+}
 
 .research-name {
     position: relative;
@@ -3517,7 +3532,7 @@ body.homepage .hero-media img {
 .gallery-item img {
     object-fit: cover;
     background: #E7E3EA;
-    cursor: default;
+    cursor: zoom-in;
     transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
                 box-shadow 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
                 filter 0.4s ease,
@@ -4185,26 +4200,15 @@ body.homepage .hero-media img {
    from scale.com, whose feel this site follows: a change of colour or
    ground takes 0.15s on a standard ease; things that move or lift (a
    page, a photo, an arrow) take 0.3s and ease out; opacity takes 0.2s.
-   The pointer stays an arrow everywhere (the rule just below): every
-   link and control answers the pointer in its own way, a change of
-   colour, an underline, a lift or a drawing-in, so the hand is not
-   needed to say that something can be chosen. Text fields keep the
-   text cursor.
+   Cursors follow the web's standing convention, which is also the
+   browser's default, so nothing here overrides it: the hand on links
+   (anything that goes somewhere, tiles and cards included), the arrow
+   on buttons and other controls, the text cursor in text fields, and
+   the magnifier on gallery photos, which open larger.
    Movement that is not feedback keeps its own timing: the photo
    slideshow's crossfade, the phone menu dropping in, a portrait easing
    in as it loads, the bio and the photo viewer opening.
 ========================= */
-
-a, a *,
-button, button *,
-summary, select, label {
-    cursor: default;
-}
-
-input[type="search"],
-input[type="text"] {
-    cursor: text;
-}
 
 a, a *, a::before, a::after,
 button, button *, button::before, button::after,
@@ -4220,7 +4224,9 @@ summary, summary::before, select, input,
 
 .paper-card .paper-page,
 .research-tile .research-art,
+.research-tile .research-go,
 .area-tile .research-art,
+.area-tile .research-go,
 .area-row .research-art,
 .gallery-item img,
 .gallery-item figcaption,
