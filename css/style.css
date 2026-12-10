@@ -1883,11 +1883,6 @@ body.homepage .hero-media img {
     transition: text-decoration-color 0.2s ease;
 }
 
-.pub-link::after {
-    content: "\2197";
-    font-size: 0.9em;
-}
-
 .pub-link:hover {
     opacity: 1;
     text-decoration-color: var(--accent-page);
@@ -2576,11 +2571,6 @@ body.homepage .hero-media img {
     transition: background 0.18s ease, text-decoration-color 0.18s ease;
 }
 
-.tool-link::after {
-    content: "\2197";
-    font-size: 0.85em;
-}
-
 .tool-link:hover {
     opacity: 1;
     text-decoration-color: var(--accent-page);
@@ -2906,23 +2896,9 @@ body.homepage .hero-media img {
     transition: color 0.2s ease;
 }
 
-/* Discreet external-link mark instead of a generic underline. */
-.collaborator-link::after {
-    content: "\2197";
-    font-size: 0.7em;
-    color: var(--accent-bright);
-    opacity: 0.75;
-    transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
 .collaborator-link:hover {
     opacity: 1;
     color: var(--accent-page);
-}
-
-.collaborator-link:hover::after {
-    opacity: 1;
-    transform: translate(2px, -2px);
 }
 
 /* Collaborators run on as a line of names; alumni sit in columns by role. */
@@ -4242,8 +4218,7 @@ summary, summary::before, select, input,
 .text-link span,
 .section-link span,
 .lab-life-more span,
-.hero-cue,
-.collaborator-link::after {
+.hero-cue {
     transition-duration: 0.3s !important;
     transition-timing-function: cubic-bezier(0, 0, 0.2, 1) !important;
     transition-delay: 0s !important;

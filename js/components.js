@@ -73,7 +73,7 @@ const navPanel = (item, i) => `
           <div class="nav-group">
             ${g.title ? `<p class="nav-group-title">${g.title}</p>` : ''}
             <ul>${g.links.map(([text, href, external]) =>
-              `<li><a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${text}${external ? ' <span aria-hidden="true">&#8599;</span>' : ''}</a></li>`).join('')}</ul>
+              `<li><a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${text}</a></li>`).join('')}</ul>
           </div>`).join('')}
       </div>
     </div>
