@@ -30,7 +30,7 @@ async function loadSoftware() {
     body.appendChild(el('h2', 'tool-name', tool.name));
     if (tool.tagline) body.appendChild(el('p', 'tool-tagline', tool.tagline));
     [].concat(tool.description || []).forEach((p) => body.appendChild(el('p', 'tool-desc', p)));
-    if (tool.facts && tool.facts.length) body.appendChild(el('p', 'tool-facts', tool.facts.join(' \u00b7 ')));
+    if (tool.facts && tool.facts.length) body.appendChild(el('p', 'tool-facts', tool.facts.join(', ')));
     card.appendChild(body);
 
     if (tool.links && tool.links.length) {

@@ -89,22 +89,11 @@ async function loadPublications() {
   }
 
   /* ---- Publications page ---- */
-  const all = data.years.flatMap((g) => g.items);
   // Journal logos are optional: without the file, every badge is typeset.
   const logos = await fetch('/data/journal-logos.json')
     .then((r) => (r.ok ? r.json() : {}))
     .then((j) => j.logos || {})
     .catch(() => ({}));
-
-  // "51 papers and 1 preprint, 2012 to 2026", counted from the data.
-  const summary = document.getElementById('pub-summary');
-  if (summary && data.years.length) {
-    const preprints = all.filter((p) => p.preprint).length;
-    const years = data.years.map((g) => Number(g.year)).filter(Boolean);
-    summary.textContent = `${all.length - preprints} papers`
-      + (preprints ? ` and ${preprints} preprint${preprints > 1 ? 's' : ''}` : '')
-      + `, ${Math.min(...years)}–${Math.max(...years)}`;
-  }
 
   // The list. Each row remembers what the search and the filter look at.
   const rows = [];
