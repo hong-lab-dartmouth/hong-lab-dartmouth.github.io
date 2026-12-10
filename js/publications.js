@@ -1,68 +1,86 @@
-/* Publications: render papers from data/publications.json.
-   On the Publications page that is every paper, grouped by year. A
-   container with data-limit="4" gets only the newest four, and with
-   data-view="pages" (the homepage) shows each as a page: the top of the
-   paper's first page if the entry has an "image", otherwise a plain
-   sheet with the journal's name. */
+/* Publications, from data/publications.json.
+
+   Homepage (a container with data-view="pages" and data-limit="5"): the
+   newest papers as pages, each the top of the paper's first page if the
+   entry has an "image", otherwise a plain sheet with the journal's name.
+
+   Publications page: every paper, grouped by year, with
+   - a row of first pages across the top (the entries that have an image),
+   - a filter (all papers, or those with the PI as first or senior author),
+   - a search across titles, authors, journals and years. */
+
+const PI = 'Hong J';
+
+// Bold the lab PI in author lists (academic convention).
+const emphasize = (authors) => authors.replace(/(Hong J)\b/g, '<strong>$1</strong>');
+// "Journal of Neurosurgery, 144:1224–1232" -> the journal, and the rest.
+const splitVenue = (venue) => {
+  const m = venue.match(/^(.*?)(,\s*\d.*)?$/);
+  return [m[1], m[2] || ''];
+};
+const primaryLink = (pub) => (pub.links && pub.links[0] ? pub.links[0].url : null);
+
+function pageCard(pub, year, tag) {
+  const [journal] = splitVenue(pub.venue);
+  const href = primaryLink(pub);
+  const card = document.createElement(href ? 'a' : 'div');
+  card.className = 'paper-card';
+  if (href) { card.href = href; card.target = '_blank'; card.rel = 'noopener noreferrer'; }
+  const page = pub.image
+    ? `<img src="/${pub.image}" alt="" width="600" height="720" loading="lazy" decoding="async">`
+    : `<div class="paper-page-plain"><span class="paper-page-journal">${journal}</span><span class="paper-page-issue">${year}</span></div>`;
+  card.innerHTML = `
+    <div class="paper-page">${page}</div>
+    <p class="paper-venue">${journal}, ${year}${pub.preprint ? ' (preprint)' : ''}</p>
+    <${tag} class="paper-title">${pub.title}</${tag}>`;
+  return card;
+}
 
 async function loadPublications() {
   const res = await fetch('/data/publications.json', { cache: 'no-store' });
   if (!res.ok) throw new Error('Could not load publications.json');
-
   const data = await res.json();
   const container = document.getElementById('publications-section');
-  let remaining = Number(container.dataset.limit) || Infinity;
 
-  // "51 papers and 1 preprint, 2012 to 2026", counted from the data.
-  const summary = document.getElementById('pub-summary');
-  if (summary && data.years.length) {
-    const all = data.years.flatMap((g) => g.items);
-    const preprints = all.filter((p) => p.preprint).length;
-    const years = data.years.map((g) => Number(g.year)).filter(Boolean);
-    summary.textContent = `${all.length - preprints} papers`
-      + (preprints ? ` and ${preprints} preprint${preprints > 1 ? 's' : ''}` : '')
-      + `, ${Math.min(...years)}\u2013${Math.max(...years)}`;
-  }
-
-  // Bold the lab PI in author lists (academic convention).
-  const emphasize = (authors) => authors.replace(/(Hong J)\b/g, '<strong>$1</strong>');
-
+  /* ---- Homepage: the newest few, as pages ---- */
   if (container.dataset.view === 'pages') {
+    let remaining = Number(container.dataset.limit) || Infinity;
     data.years.forEach((group) => {
       group.items.slice(0, Math.max(0, remaining)).forEach((pub) => {
         remaining -= 1;
-        const journal = pub.venue.replace(/,\s*\d.*$/, '');
-        const primary = pub.links && pub.links[0] ? pub.links[0].url : null;
-        const card = document.createElement(primary ? 'a' : 'div');
-        card.className = 'paper-card';
-        if (primary) { card.href = primary; card.target = '_blank'; card.rel = 'noopener noreferrer'; }
-        const page = pub.image
-          ? `<img src="/${pub.image}" alt="" width="600" height="720" loading="lazy" decoding="async">`
-          : `<div class="paper-page-plain"><span class="paper-page-journal">${journal}</span><span class="paper-page-issue">${group.year}</span></div>`;
-        card.innerHTML = `
-          <div class="paper-page">${page}</div>
-          <p class="paper-venue">${journal}, ${group.year}${pub.preprint ? ' (preprint)' : ''}</p>
-          <h3 class="paper-title">${pub.title}</h3>`;
-        container.appendChild(card);
+        container.appendChild(pageCard(pub, group.year, 'h3'));
       });
     });
     return;
   }
 
+  /* ---- Publications page ---- */
+  const all = data.years.flatMap((g) => g.items);
+
+  // "51 papers and 1 preprint, 2012 to 2026", counted from the data.
+  const summary = document.getElementById('pub-summary');
+  if (summary && data.years.length) {
+    const preprints = all.filter((p) => p.preprint).length;
+    const years = data.years.map((g) => Number(g.year)).filter(Boolean);
+    summary.textContent = `${all.length - preprints} papers`
+      + (preprints ? ` and ${preprints} preprint${preprints > 1 ? 's' : ''}` : '')
+      + `, ${Math.min(...years)}–${Math.max(...years)}`;
+  }
+
+  // The list. Each row remembers what the search and the filter look at.
+  const rows = [];
   data.years.forEach((group) => {
-    if (remaining <= 0) return;
     const yearDiv = document.createElement('div');
     yearDiv.className = 'pub-year';
     yearDiv.innerHTML = `<h2 class="pub-year-title">${group.year}</h2>`;
-
     const list = document.createElement('div');
     list.className = 'pub-list';
 
-    group.items.slice(0, remaining).forEach((pub) => {
-      remaining -= 1;
-      const primary = pub.links && pub.links[0] ? pub.links[0].url : null;
-      const title = primary
-        ? `<a class="pub-title-link" href="${primary}" target="_blank" rel="noopener noreferrer">${pub.title}</a>`
+    group.items.forEach((pub) => {
+      const href = primaryLink(pub);
+      const [journal, rest] = splitVenue(pub.venue);
+      const title = href
+        ? `<a class="pub-title-link" href="${href}" target="_blank" rel="noopener noreferrer">${pub.title}</a>`
         : pub.title;
 
       const article = document.createElement('article');
@@ -70,9 +88,16 @@ async function loadPublications() {
       article.innerHTML = `
         <h3 class="pub-title">${title}</h3>
         <p class="pub-authors">${emphasize(pub.authors)}</p>
-        <p class="pub-venue">${pub.venue}<span class="pub-item-year">, ${group.year}</span>${pub.preprint ? '<span class="pub-tag">Preprint</span>' : ''}</p>`;
+        <p class="pub-venue"><span class="pub-journal">${journal}</span>${rest}${pub.preprint ? '<span class="pub-tag">Preprint</span>' : ''}</p>`;
 
-      if (pub.links && pub.links.length > 0) {
+      const side = document.createElement('div');
+      side.className = 'pub-side';
+      if (pub.image && href) {
+        // The page repeats the title's link, so it stays out of the tab order.
+        side.insertAdjacentHTML('beforeend',
+          `<a class="pub-thumb" href="${href}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="/${pub.image}" alt="" width="600" height="720" loading="lazy" decoding="async"></a>`);
+      }
+      if (pub.links && pub.links.length) {
         const links = document.createElement('div');
         links.className = 'pub-links';
         pub.links.forEach((link) => {
@@ -84,14 +109,93 @@ async function loadPublications() {
           a.rel = 'noopener noreferrer';
           links.appendChild(a);
         });
-        article.appendChild(links);
+        side.appendChild(links);
       }
-
+      article.appendChild(side);
       list.appendChild(article);
+
+      const names = pub.authors.split(/,\s*/);
+      rows.push({
+        el: article,
+        group: yearDiv,
+        text: `${pub.title} ${pub.authors} ${pub.venue} ${group.year}`.toLowerCase(),
+        lead: names[0] === PI || names[names.length - 1] === PI,
+      });
     });
 
     yearDiv.appendChild(list);
     container.appendChild(yearDiv);
+  });
+
+  /* ---- First pages across the top ---- */
+  const strip = document.getElementById('pub-pages');
+  const stripRow = document.getElementById('pub-pages-row');
+  const withPages = data.years.flatMap((g) => g.items.filter((p) => p.image).map((p) => [p, g.year]));
+  if (strip && withPages.length < 3) strip.hidden = true;
+  else if (strip) {
+    withPages.forEach(([pub, year]) => {
+      const card = pageCard(pub, year, 'p');
+      card.setAttribute('role', 'listitem');
+      stripRow.appendChild(card);
+    });
+
+    // Arrows appear only while there is more of the row in that direction.
+    const prev = document.getElementById('pub-pages-prev');
+    const next = document.getElementById('pub-pages-next');
+    const sync = () => {
+      const max = stripRow.scrollWidth - stripRow.clientWidth;
+      prev.hidden = stripRow.scrollLeft < 8;
+      next.hidden = stripRow.scrollLeft > max - 8;
+    };
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (dir) => stripRow.scrollBy({ left: dir * stripRow.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+    stripRow.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+  }
+
+  /* ---- Filter and search ---- */
+  const search = document.getElementById('pub-search');
+  const count = document.getElementById('pub-count');
+  const empty = document.getElementById('pub-empty');
+  const filters = Array.from(document.querySelectorAll('.pub-filter button'));
+  let filter = 'all';
+
+  // How many the second filter keeps (the line under the title has the total).
+  const leadButton = filters.find((b) => b.dataset.filter === 'lead');
+  if (leadButton) leadButton.textContent += ` (${rows.filter((r) => r.lead).length})`;
+
+  function apply() {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    const groups = new Map();
+    rows.forEach((row) => {
+      const show = (filter === 'all' || row.lead) && words.every((w) => row.text.includes(w));
+      row.el.hidden = !show;
+      if (show) shown += 1;
+      groups.set(row.group, (groups.get(row.group) || 0) + (show ? 1 : 0));
+    });
+    groups.forEach((n, group) => { group.hidden = n === 0; });
+    empty.hidden = shown > 0;
+    count.textContent = words.length ? `${shown} of ${rows.length} match` : '';
+  }
+
+  filters.forEach((button) => {
+    button.addEventListener('click', () => {
+      filter = button.dataset.filter;
+      filters.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+  document.getElementById('pub-reset').addEventListener('click', () => {
+    search.value = '';
+    filter = 'all';
+    filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+    apply();
+    search.focus();
   });
 }
 

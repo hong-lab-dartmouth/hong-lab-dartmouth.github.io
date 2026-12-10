@@ -67,7 +67,9 @@ To add something by hand (for example a paper that is not in PubMed), add an ite
 
 "Hong J" is bolded automatically in the author list.
 
-**First pages on the homepage.** The homepage shows the five newest papers as pages. An entry with an `"image"` shows that picture; one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY and similar); the ones there now are all CC BY.
+**First pages.** The homepage shows the five newest papers as pages, and the Publications page shows a row of first pages across the top and a small one beside each paper that has one. An entry with an `"image"` shows that picture; on the homepage one without shows a plain sheet with the journal's name. To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
+
+**Filter and search.** The Publications page can show all papers or only those with "Hong J" as first or last author, and searches titles, authors, journals and years. Both work from the same file; nothing extra to maintain.
 
 ### Add software
 
