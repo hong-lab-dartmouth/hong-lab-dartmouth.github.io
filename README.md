@@ -71,7 +71,7 @@ To add something by hand (for example a paper that is not in PubMed), add an ite
 
 **Journal badges and links.** Each row on the Publications page has a round badge with the journal's standard abbreviation (the entry's `"abbr"`, e.g. `"J Neurosurg"`; without one the full name is used) and links to the publisher, to PubMed (from `"pmid"`) and to the free full text in PubMed Central (from `"pmcid"`, if there is one). The sync fills in all three fields.
 
-**Journal logos.** A journal listed in [`data/journal-logos.json`](data/journal-logos.json) shows its logo in the badge instead of the typeset abbreviation. To add one, save the logo in `assets/logos/journals/` (SVG if possible; a compact mark reads better in the circle than a long wordmark) and add an entry keyed by the journal's `"abbr"`, with where the file came from and its licence. The logos there now are from Wikimedia Commons (the PLOS logo is by PLOS, CC BY 3.0) or from the journals' own websites. Logos are trademarks of their owners: use them only to show where a paper was published.
+**Journal logos.** A journal listed in [`data/journal-logos.json`](data/journal-logos.json) shows its logo instead of the typeset abbreviation. To add one, save the logo in `assets/logos/journals/` (SVG if possible) and add an entry keyed by the journal's `"abbr"`, with where the file came from, its licence, and its `"shape"`: `"wide"` for a wordmark (shown as it is, on a white plate) or `"round"` for a compact emblem (shown on a disc). The logos there now are from Wikimedia Commons (the PLOS logo is by PLOS, CC BY 3.0) or from the journals' own websites. Logos are trademarks of their owners: use them only to show where a paper was published.
 
 **Filter and search.** The Publications page can show all papers or only those with "Hong J" as first or last author, and searches titles, authors, journals and years. Both work from the same file; nothing extra to maintain.
 
@@ -99,7 +99,7 @@ The full descriptions are on the Research page, [`research/index.html`](research
 
 ### Edit the navigation, header, or footer
 
-These are shared across every page as web components in [`js/components.js`](js/components.js) — edit the `NAV` array or the footer markup once and it updates everywhere.
+These are shared across every page as web components in [`js/components.js`](js/components.js). The `NAV` list at the top holds the menu: each item has its label and page, the groups of links shown in the sheet that rolls down when the item is pointed at (wide screens with a mouse), and optionally a picture for the sheet (880×400px, in `assets/img/menu/`). Edit it once and the header, the sheet, the phone menu and the footer all follow.
 
 ## Project structure
 

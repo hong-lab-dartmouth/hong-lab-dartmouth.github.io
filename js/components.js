@@ -9,22 +9,88 @@
    page had painted and push everything down).
    ============================================================= */
 
-// [label, href] — clean root-relative URLs, shared by the header and footer nav.
+// The menu, shared by the header and the footer. Each item opens a sheet
+// under the bar (wide screens with a mouse) with that section's own
+// links, in groups, and a picture. On phones and in the footer only the
+// top-level links are used. A link's third value marks it as external.
+const YEAR = new Date().getFullYear();
 const NAV = [
-  ['Research',     '/research/'],
-  ['People',       '/people/'],
-  ['Publications', '/publications/'],
-  ['Software',     '/software/'],
-  ['Gallery',      '/gallery/'],
-  ['Contact',      '/contact/'],
+  { label: 'Research', href: '/research/', image: '/assets/img/menu/research.jpg',
+    groups: [{ title: 'Research areas', links: [
+      ['Molecular &amp; Cellular Mechanisms of Epilepsy', '/research/#epilepsy-mechanisms'],
+      ['AI &amp; Computational Neuroscience', '/research/#computational-neuroscience'],
+      ['Novel Therapies in Neurological Disease', '/research/#novel-therapies'],
+      ['Neurosurgical Care, Access &amp; Ethics', '/research/#care-access-ethics'],
+      ['Epilepsy Surgery &amp; Outcomes', '/research/#surgery-outcomes'],
+    ] }] },
+  { label: 'People', href: '/people/', image: '/assets/img/menu/people.jpg',
+    groups: [
+      { title: 'The lab', links: [
+        ['Principal Investigator', '/people/#principal-investigator'],
+        ['PhD Students', '/people/#phd-students'],
+        ['Medical Students', '/people/#medical-students'],
+        ['Undergraduate Students', '/people/#undergraduate-students'],
+      ] },
+      { title: 'With us', links: [
+        ['Collaborators', '/people/#collaborators'],
+        ['Alumni', '/people/#alumni'],
+        ['Join the lab', '/contact/#join'],
+      ] },
+    ] },
+  { label: 'Publications', href: '/publications/', image: '/assets/img/menu/publications.jpg',
+    groups: [
+      { title: 'Papers', links: [
+        ['All publications', '/publications/'],
+        ['Full bibliography on NCBI', 'https://www.ncbi.nlm.nih.gov/myncbi/1X7m-hqDefn5Fm/bibliography/public/', true],
+      ] },
+      { title: 'Jump to a year', links: [0, 1, 2].map((n) => [String(YEAR - n), `/publications/#y${YEAR - n}`]) },
+    ] },
+  { label: 'Software', href: '/software/',
+    groups: [{ links: [
+      ['VirtualPNN', '/software/'],
+      ['All repositories on GitHub', 'https://github.com/hong-lab-dartmouth', true],
+    ] }] },
+  { label: 'Gallery', href: '/gallery/', image: '/assets/img/menu/gallery.jpg',
+    groups: [{ links: [
+      ['Mosaic', '/gallery/#mosaic'],
+      ['Timeline', '/gallery/#timeline'],
+    ] }] },
+  { label: 'Contact', href: '/contact/',
+    groups: [{ links: [
+      ['Email Dr. Hong', 'mailto:Jennifer.Hong@Dartmouth.edu'],
+      ['Find the lab', '/contact/'],
+      ['Join the lab', '/contact/#join'],
+    ] }] },
 ];
 
 // Marks the link for the current section so the nav shows where you are.
 const isCurrent = (href) => location.pathname.startsWith(href);
 
-const navItems = (links) =>
-  links.map(([label, href]) =>
-    `<li><a href="${href}"${isCurrent(href) ? ' aria-current="page"' : ''}>${label}</a></li>`).join('');
+// The sheet's contents for one item. Its picture is only fetched the
+// first time the sheet shows it (data-src), so pages do not pay for
+// pictures nobody opens.
+const navPanel = (item, i) => `
+  <div class="nav-panel" id="nav-panel-${i}">
+    <div class="nav-panel-inner">
+      <div class="nav-panel-links">
+        ${item.groups.map((g) => `
+          <div class="nav-group">
+            ${g.title ? `<p class="nav-group-title">${g.title}</p>` : ''}
+            <ul>${g.links.map(([text, href, external]) =>
+              `<li><a href="${href}"${external ? ' target="_blank" rel="noopener"' : ''}>${text}${external ? ' <span aria-hidden="true">&#8599;</span>' : ''}</a></li>`).join('')}</ul>
+          </div>`).join('')}
+      </div>
+      ${item.image ? `<a class="nav-panel-image" href="${item.href}" tabindex="-1" aria-hidden="true"><img data-src="${item.image}" alt="" width="880" height="400"></a>` : ''}
+    </div>
+  </div>`;
+
+const navItems = () => NAV.map((item, i) => `
+  <li>
+    <a class="nav-top" href="${item.href}"${isCurrent(item.href) ? ' aria-current="page"' : ''} aria-expanded="false" aria-controls="nav-panel-${i}">${item.label}</a>
+    ${navPanel(item, i)}
+  </li>`).join('');
+
+const footerItems = () => NAV.map((item) => `<li><a href="${item.href}">${item.label}</a></li>`).join('');
 
 // Off the homepage, a "Hong Lab" wordmark leads the header and links home
 // (the homepage already carries the name large in its banner).
@@ -35,6 +101,7 @@ customElements.define('site-header', class extends HTMLElement {
     this.innerHTML = `
       <header class="site-header">
         <a class="skip-link" href="#main">Skip to content</a>
+        <div class="nav-sheet" aria-hidden="true"></div>
         <div class="header-inner">
           <div class="header-brand">
           ${onHome() ? '' : '<a class="home-link" href="/">Hong Lab</a>'}
@@ -47,7 +114,7 @@ customElements.define('site-header', class extends HTMLElement {
             <svg class="icon-close" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
           </button>
           <nav class="main-nav" id="site-nav" aria-label="Main navigation">
-            <ul>${navItems(NAV)}</ul>
+            <ul>${navItems()}</ul>
           </nav>
         </div>
       </header>`;
@@ -60,11 +127,72 @@ customElements.define('site-header', class extends HTMLElement {
       toggle.setAttribute('aria-expanded', String(open));
     };
     toggle.addEventListener('click', () => setOpen(!header.classList.contains('nav-open')));
-    this.querySelectorAll('.main-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    this.querySelectorAll('.main-nav .nav-top').forEach((a) => a.addEventListener('click', () => setOpen(false)));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && header.classList.contains('nav-open')) { setOpen(false); toggle.focus(); }
     });
 
+
+    /* The menu's sheet (wide screens with a mouse). Pointing at an item
+       rolls a frosted sheet down from the bar with that section's links
+       and picture; the other items fall back. Moving along the bar keeps
+       the one sheet open: it changes height to fit while its contents
+       swap. Leaving the bar and the sheet rolls it back up. Focus opens
+       it too, so the links in it can be reached by keyboard; Escape
+       closes it. */
+    const sheet = this.querySelector('.nav-sheet');
+    const items = Array.from(this.querySelectorAll('.main-nav > ul > li'));
+    const wide = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1025px)');
+    let active = null;
+    let closing = 0;
+    const openMenu = (li) => {
+      if (!wide.matches) return;
+      clearTimeout(closing);
+      if (active === li) return;
+      const panel = li.querySelector('.nav-panel');
+      panel.querySelectorAll('img[data-src]').forEach((img) => { img.src = img.dataset.src; img.removeAttribute('data-src'); });
+      items.forEach((item) => {
+        item.classList.toggle('is-active', item === li);
+        item.querySelector('.nav-top').setAttribute('aria-expanded', String(item === li));
+      });
+      active = li;
+      header.classList.add('menu-open');
+      sheet.style.height = `${header.querySelector('.header-inner').offsetHeight + panel.offsetHeight}px`;
+    };
+    const closeMenu = () => {
+      clearTimeout(closing);
+      if (!active) return;
+      active = null;
+      header.classList.remove('menu-open');
+      sheet.style.height = '';
+      items.forEach((item) => {
+        item.classList.remove('is-active');
+        item.querySelector('.nav-top').setAttribute('aria-expanded', 'false');
+      });
+    };
+    items.forEach((li) => {
+      li.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openMenu(li); });
+      li.addEventListener('focusin', () => openMenu(li));
+    });
+    header.addEventListener('pointerleave', () => { closing = setTimeout(closeMenu, 140); });
+    header.addEventListener('pointerenter', () => clearTimeout(closing));
+    header.addEventListener('focusout', (e) => { if (!header.contains(e.relatedTarget)) closeMenu(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && active) { const top = active.querySelector('.nav-top'); closeMenu(); top.blur(); }
+    });
+    window.addEventListener('resize', closeMenu);
+    // A link in the sheet to a place on this same page: close, and glide there.
+    this.querySelectorAll('.nav-panel a').forEach((a) => a.addEventListener('click', (e) => {
+      const url = new URL(a.href, location.href);
+      const here = url.pathname === location.pathname && url.hash.length > 1 && document.getElementById(url.hash.slice(1));
+      closeMenu();
+      if (here && window.glideTo && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        window.glideTo(here);
+        history.replaceState(null, '', url.hash);
+      }
+    }));
 
     // Scroll: the bar stays in reach on every page; it turns translucent
     // once the page has moved under it.
@@ -140,7 +268,7 @@ customElements.define('site-footer', class extends HTMLElement {
 
           <nav class="footer-col" aria-label="Footer navigation">
             <h2>Explore</h2>
-            <ul>${navItems(NAV)}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
+            <ul>${footerItems()}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
           </nav>
 
           <nav class="footer-col" aria-label="Affiliations">
