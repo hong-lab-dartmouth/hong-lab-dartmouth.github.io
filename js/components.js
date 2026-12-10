@@ -34,7 +34,6 @@ const NAV = [
       { title: 'With us', links: [
         ['Collaborators', '/people/#collaborators'],
         ['Alumni', '/people/#alumni'],
-        ['Join the lab', '/contact/#join'],
       ] },
     ] },
   { label: 'Publications', href: '/publications/',
