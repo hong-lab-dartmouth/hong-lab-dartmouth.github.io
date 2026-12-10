@@ -11,7 +11,7 @@
 
 // [label, href] — clean root-relative URLs, shared by the header and footer nav.
 const NAV = [
-  ['Research',     '/#research-start'],
+  ['Research',     '/research/'],
   ['People',       '/people/'],
   ['Publications', '/publications/'],
   ['Software',     '/software/'],
@@ -20,7 +20,7 @@ const NAV = [
 ];
 
 // Marks the link for the current section so the nav shows where you are.
-const isCurrent = (href) => href !== '/#research-start' && location.pathname.startsWith(href);
+const isCurrent = (href) => location.pathname.startsWith(href);
 
 const navItems = (links) =>
   links.map(([label, href]) =>
@@ -147,7 +147,7 @@ customElements.define('site-footer', class extends HTMLElement {
 if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
   const rules = document.createElement('script');
   rules.type = 'speculationrules';
-  // Not in-page jumps (/#research-start), and not Contact (its map would start fetching tiles).
+  // Not links to a place within a page, and not Contact (its map would start fetching tiles).
   rules.textContent = JSON.stringify({
     prerender: [{
       where: { and: [
@@ -176,30 +176,3 @@ document.addEventListener('click', (e) => {
   }
 });
 
-/* =============================================================
-   "Research" nav jumps to the section without leaving
-   #research-start in the address bar.
-   ============================================================= */
-const onHomepage = () =>
-  location.pathname === '/' || location.pathname === '/index.html';
-
-const goToResearch = (smooth) => {
-  const target = document.getElementById('research-start');
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (target) target.scrollIntoView({ behavior: smooth === true && !calm ? 'smooth' : 'auto' });
-  history.replaceState(null, '', location.pathname + location.search);
-};
-
-// On the homepage itself the jump glides; arriving from another page it is already there.
-document.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href$="#research-start"]');
-  if (link && onHomepage()) {
-    e.preventDefault();
-    goToResearch(true);
-  }
-});
-
-// Arrived from another page via /#research-start — scroll, then clean the URL.
-if (location.hash === '#research-start') {
-  document.addEventListener('DOMContentLoaded', goToResearch);
-}
