@@ -242,7 +242,16 @@ async function loadPeoplePage() {
       if (chosen >= 0) current = chosen;
       links.forEach((a, i) => (i === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     };
-    links.forEach((a, i) => a.addEventListener('click', () => { chosen = i; mark(); }));
+    links.forEach((a, i) => a.addEventListener('click', (e) => {
+      chosen = i;
+      mark();
+      // Glide there rather than jump, and keep the address in step.
+      if (window.glideTo && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
+        e.preventDefault();
+        window.glideTo(groups[i].el);
+        history.replaceState(null, '', `#${groups[i].id}`);
+      }
+    }));
     ['wheel', 'touchmove', 'keydown'].forEach((type) =>
       window.addEventListener(type, () => { chosen = -1; }, { passive: true }));
     window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });

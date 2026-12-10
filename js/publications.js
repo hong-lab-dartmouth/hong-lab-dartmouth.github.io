@@ -8,6 +8,7 @@
    - a row of first pages across the top (the entries that have an image),
    - a filter (all papers, or those with the PI as first or senior author),
    - a search across titles, authors, journals and years,
+   - a "Jump to year" menu that glides down the page to that year,
    - beside each paper, its links (the publisher, PubMed, and the free
      full text in PubMed Central if there is one) and a round badge with
      the journal's standard abbreviation. */
@@ -97,6 +98,7 @@ async function loadPublications() {
   data.years.forEach((group) => {
     const yearDiv = document.createElement('div');
     yearDiv.className = 'pub-year';
+    yearDiv.id = `y${group.year}`;
     yearDiv.innerHTML = `<h2 class="pub-year-title">${group.year}</h2>`;
     const list = document.createElement('div');
     list.className = 'pub-list';
@@ -199,6 +201,26 @@ async function loadPublications() {
     groups.forEach((n, group) => { group.hidden = n === 0; });
     empty.hidden = shown > 0;
     count.textContent = words.length ? `${shown} of ${rows.length} match` : '';
+  }
+
+  // Jump to a year: glide down to it. If the search or filter has hidden
+  // that year, they are cleared first so there is somewhere to land.
+  const jump = document.getElementById('pub-year-jump');
+  if (jump) {
+    data.years.forEach((g) => jump.add(new Option(g.year, g.year)));
+    jump.addEventListener('change', () => {
+      const target = document.getElementById(`y${jump.value}`);
+      jump.value = '';
+      if (!target) return;
+      if (target.hidden) {
+        search.value = '';
+        filter = 'all';
+        filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === 'all')));
+        apply();
+      }
+      if (window.glideTo) window.glideTo(target);
+      else target.scrollIntoView();
+    });
   }
 
   filters.forEach((button) => {
