@@ -1,5 +1,4 @@
 {
-  "github": "https://github.com/hong-lab-dartmouth",
   "tools": [
     {
       "name": "VirtualPNN",
@@ -15,6 +14,7 @@
       "links": [
         {
           "label": "View on GitHub",
+          "icon": "github",
           "url": "https://github.com/hong-lab-dartmouth/VirtualPNN"
         },
         {
