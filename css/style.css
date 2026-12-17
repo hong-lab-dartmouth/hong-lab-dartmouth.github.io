@@ -1000,6 +1000,14 @@ body.homepage .hero-media img {
     --art-accent: var(--accent-bright);   /* the arrows only */
 }
 
+/* Under the pointer a plate takes a faint wash of the site's violet, the
+   colour its name turns. Everything drawn in the plate's colour follows. */
+.research-tile:hover,
+.area-row:hover .area-row-plate {
+    --plate: #E9E4F3;
+    --plate-rgb: 233, 228, 243;
+}
+
 .home-research {
     margin-top: clamp(3.25rem, 5.5vw, 4.5rem);
 }
@@ -1027,10 +1035,6 @@ body.homepage .hero-media img {
 
 .research-tile:hover {
     opacity: 1;
-}
-
-.area-row:hover .area-row-plate {
-    background: #E4DFD7;
 }
 
 /* The drawing. On a small card it is the plate itself; elsewhere (the
@@ -1148,15 +1152,10 @@ body.homepage .hero-media img {
         padding: 1.25rem 1.5rem 1.125rem;
         border-radius: 0.5rem;
         background: var(--plate);
-        transition: background 0.2s ease;
     }
 
     .research-feature .research-tile:nth-child(-n+2) {
         grid-column: span 3;
-    }
-
-    .research-feature .research-tile:hover {
-        background: #E4DFD7;
     }
 
     .research-feature .research-art {
