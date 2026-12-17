@@ -982,30 +982,33 @@ body.homepage .hero-media img {
 }
 
 /* ---- Research areas ----
-   Each area has a drawing of its subject, in ink on a warm grey plate:
-   neutral, so the banner and the photographs carry the page's colour.
-   The only colour here is the small teal arrow.
+   Each area has a drawing of its subject in ink, set straight on the
+   page: no plate behind it at rest, and its edges fade out rather than
+   end. Neutral, so the banner and the photographs carry the page's
+   colour; the only colour here is the small teal arrow, and a faint
+   wash of the site's violet that fills a tile under the pointer.
    On the homepage the five are tiles in two staggered rows (two halves
-   over three thirds), the name and its arrow at the foot of each and
-   the drawing dissolving toward them. At the foot of an area's page the
-   other areas are small cards, the name under the plate. On narrow
-   screens both become a list. Each leads to its area's own page. */
+   over three thirds), the name and its arrow at the foot of each. At
+   the foot of an area's page the other areas are small cards, the name
+   under the drawing. On narrow screens both become a list. Each leads
+   to its area's own page. */
 :root {
-    --plate: #E9E5DD;           /* the plates: warm grey, a step below the page */
-    --plate-rgb: 233, 229, 221;
+    --plate: var(--bg);         /* behind a drawing: the page itself at rest */
+    --plate-wash: #EAE5F4;      /* ... and under the pointer */
     --art-hi: #2C2434;          /* the drawings: the page's ink and two greys of it */
     --art-mid: #8C8593;
     --art-low: #BFB9C2;
     --art-bold: #6A6272;        /* a heavy stroke, which full ink would make too black */
     --art-accent: var(--accent-bright);   /* the arrows only */
+    /* A drawing's edges fade out: a soft-edged rectangle. */
+    --art-fade: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+                linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
 }
 
-/* Under the pointer a plate takes a faint wash of the site's violet, the
-   colour its name turns. Everything drawn in the plate's colour follows. */
+/* Under the pointer. Everything drawn in the plate's colour follows. */
 .research-tile:hover,
 .area-row:hover .area-row-plate {
-    --plate: #E9E4F3;
-    --plate-rgb: 233, 228, 243;
+    --plate: var(--plate-wash);
 }
 
 .home-research {
@@ -1023,13 +1026,13 @@ body.homepage .hero-media img {
     margin-top: 1.5rem;
 }
 
-/* The small card: plate and arrow share the first cell; the name takes
-   the second row. */
+/* The small card: the drawing, then the name with the arrow at the end
+   of its row. */
 .research-tile {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-content: start;
-    gap: 0.8125rem;
+    gap: 0.75rem 0.75rem;
     color: var(--text);
 }
 
@@ -1037,49 +1040,38 @@ body.homepage .hero-media img {
     opacity: 1;
 }
 
-/* The drawing. On a small card it is the plate itself; elsewhere (the
+/* The drawing. On a small card it fills its own box; elsewhere (the
    homepage's tiles, the Research page's rows, the head of an area's
-   page) it is a layer at the right of a larger plate, fading out toward
-   the words. */
+   page) it is a layer inside a larger box. */
 .research-art {
     position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
     width: min(100%, 21rem);
-    -webkit-mask-image: linear-gradient(to right, transparent 6%, rgba(0, 0, 0, 0.35) 42%, #000 76%);
-    mask-image: linear-gradient(to right, transparent 6%, rgba(0, 0, 0, 0.35) 42%, #000 76%);
     transform-origin: 70% 50%;
 }
 
-.research-tile .research-art {
-    position: relative;
-    grid-area: 1 / 1;
-    width: auto;
-    aspect-ratio: 240 / 170;         /* the drawing's own shape, shown whole */
-    overflow: hidden;
-    border-radius: 0.5rem;
-    background: var(--plate);
-    -webkit-mask-image: none;
-    mask-image: none;
-}
-
-/* The drawing clears around the arrow in the plate's corner. */
-.research-tile .research-art::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at right 1.5rem bottom 1.375rem, var(--plate) 0.875rem, rgba(var(--plate-rgb), 0) 2.75rem);
-    pointer-events: none;
-}
-
-/* A real image may stand in for a drawing. */
 .research-art svg,
 .research-art img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: cover;               /* a real image may stand in for a drawing */
+    -webkit-mask-image: var(--art-fade);
+    mask-image: var(--art-fade);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.research-tile .research-art {
+    position: relative;
+    grid-area: 1 / 1 / 2 / -1;
+    width: auto;
+    aspect-ratio: 240 / 170;         /* the drawing's own shape, shown whole */
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: var(--plate);
 }
 
 /* Under the pointer the drawing draws in a little, the arrow moves on
@@ -1101,22 +1093,6 @@ body.homepage .hero-media img {
 .research-art .w.f { fill: var(--art-hi); }
 .research-art .a[stroke-width="7"] { stroke: var(--art-bold); }
 
-/* A small teal arrow says the tile leads somewhere. */
-.research-go {
-    position: relative;
-    grid-area: 1 / 1;
-    align-self: end;
-    justify-self: end;
-    margin: 0 0.9375rem 0.75rem 0;
-    font-size: 1.1875rem;
-    line-height: 1;
-    color: var(--art-accent);
-}
-
-.research-tile:hover .research-go {
-    transform: translateX(0.25rem);
-}
-
 .research-name {
     grid-area: 2 / 1;
     font-family: var(--font-serif);
@@ -1130,14 +1106,33 @@ body.homepage .hero-media img {
     color: var(--accent-page);
 }
 
-/* The homepage's tiles: two halves over three thirds, so the seams of
-   the two rows are staggered. The tile is the plate; the name and the
-   arrow sit at its foot and the drawing fills the upper right, clearing
-   toward the words. */
+/* A small teal arrow says the tile leads somewhere. */
+.research-go {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 0.125rem;
+    font-size: 1.1875rem;
+    line-height: 1;
+    color: var(--art-accent);
+}
+
+.research-tile:hover .research-go {
+    transform: translateX(0.25rem);
+}
+
+/* The homepage's tiles: two halves over three thirds, so the two rows'
+   columns are staggered. The name and the arrow sit at the foot of each
+   tile, on the page frame's left edge; the drawing is to the right in
+   the wide tiles and across the top in the narrower ones. The grid is
+   wider than the frame by a tile's padding, which only shows as the
+   wash under the pointer. */
 @media (min-width: 861px) {
     .research-feature {
+        --pad: 1.25rem;
         grid-template-columns: repeat(6, minmax(0, 1fr));
         grid-auto-rows: clamp(10.5rem, 15.5vw, 12rem);
+        gap: 1.75rem 1rem;
+        margin-inline: calc(-1 * var(--pad));
     }
 
     .research-feature .research-tile {
@@ -1149,7 +1144,7 @@ body.homepage .hero-media img {
         align-items: flex-start;
         gap: 0.5rem;
         overflow: hidden;
-        padding: 1.25rem 1.5rem 1.125rem;
+        padding: 1.125rem var(--pad) 1rem;
         border-radius: 0.5rem;
         background: var(--plate);
     }
@@ -1160,26 +1155,29 @@ body.homepage .hero-media img {
 
     .research-feature .research-art {
         position: absolute;
-        width: min(58%, 23rem);
+        width: min(56%, 22rem);
         aspect-ratio: auto;
         border-radius: 0;
         background: none;
-        -webkit-mask-image: linear-gradient(to top right, transparent 30%, rgba(0, 0, 0, 0.45) 52%, #000 74%);
-        mask-image: linear-gradient(to top right, transparent 30%, rgba(0, 0, 0, 0.45) 52%, #000 74%);
+    }
+
+    /* Toward the words the fade is longer. */
+    .research-feature .research-art svg {
+        --art-fade: linear-gradient(to right, transparent, #000 42%, #000 86%, transparent),
+                    linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
     }
 
     /* In the narrower tiles of the second row the drawing runs across the
        top instead and dissolves downward. */
     .research-feature .research-tile:nth-child(n+3) .research-art {
-        bottom: 47%;
+        bottom: 42%;
         width: 100%;
-        -webkit-mask-image: linear-gradient(to bottom, #000 38%, transparent 96%);
-        mask-image: linear-gradient(to bottom, #000 38%, transparent 96%);
         transform-origin: 50% 30%;
     }
 
-    .research-feature .research-art::after {
-        display: none;
+    .research-feature .research-tile:nth-child(n+3) .research-art svg {
+        --art-fade: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+                    linear-gradient(to bottom, transparent, #000 18%, #000 52%, transparent 96%);
     }
 
     .research-feature .research-name {
@@ -1190,7 +1188,7 @@ body.homepage .hero-media img {
     }
 
     .research-feature .research-go {
-        align-self: flex-start;
+        position: relative;
         margin: 0;
     }
 }
@@ -1494,10 +1492,6 @@ body.homepage .hero-media img {
     .research-tile .research-art {
         grid-area: 1 / 1;
         border-radius: 0.375rem;
-    }
-
-    .research-tile .research-art::after {
-        display: none;
     }
 
     .research-name {
@@ -2211,7 +2205,7 @@ body.homepage .hero-media img {
 
 /* =========================
    Research: the index lists the five areas, each a row with its drawing
-   on a warm grey plate; every area then has a page of its own, opening
+   beside it; every area then has a page of its own, opening
    with its name over its drawing, then its description beside its
    related papers, and the way on to the other areas.
 ========================= */
@@ -2261,8 +2255,6 @@ body.homepage .hero-media img {
 .area-row-plate .research-art {
     left: 0;
     width: 100%;
-    -webkit-mask-image: none;
-    mask-image: none;
 }
 
 .area-row-text {
@@ -2313,21 +2305,24 @@ body.homepage .hero-media img {
     opacity: 1;
 }
 
-/* Its name over its drawing, on the plate. */
+/* Its name on the page frame's left edge, its drawing to the right. */
 .area-hero {
     position: relative;
     display: flex;
-    align-items: flex-end;
-    min-height: clamp(12.5rem, 24vw, 16.5rem);
+    align-items: center;
+    min-height: clamp(11rem, 21vw, 14.5rem);
     overflow: hidden;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border-radius: 0.625rem;
-    background: var(--plate);
     color: var(--text);
 }
 
 .area-hero .research-art {
     width: min(100%, 38rem);
+}
+
+/* Toward the title the fade is longer. */
+.area-hero .research-art svg {
+    --art-fade: linear-gradient(to right, transparent, #000 48%, #000 88%, transparent),
+                linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
 }
 
 .area-hero h1 {
@@ -2440,6 +2435,25 @@ body.homepage .hero-media img {
 @media (max-width: 860px) {
     .area-body {
         grid-template-columns: 1fr;
+    }
+
+    /* The drawing above the name, not behind it. */
+    .area-hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        min-height: 0;
+    }
+
+    .area-hero .research-art {
+        position: relative;
+        width: 100%;
+        height: 9rem;
+    }
+
+    .area-hero .research-art svg {
+        --art-fade: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent),
+                    linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
     }
 
 }
