@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"></noscript>
-  <link rel="stylesheet" href="css/style.css?v=20270111">
-  <script src="js/components.js?v=20270111"></script>
+  <link rel="stylesheet" href="css/style.css?v=20270112">
+  <script src="js/components.js?v=20270112"></script>
   <link rel="icon" type="image/png" href="assets/favicon.png?v=20261006">
 </head>
 
@@ -140,20 +140,26 @@
       </div>
     </section>
 
-    <!-- The newest papers as pages, drawn from data/publications.json. -->
+    <!-- The newest papers, drawn from data/publications.json: a list of
+         titles and, beside it, one first page at a time (the paper being
+         pointed at). The page repeats what the list says, so it is kept
+         from screen readers. -->
     <section class="home-papers" aria-labelledby="papers-heading">
       <div class="section-head">
         <h2 class="home-heading" id="papers-heading">Recent publications</h2>
         <a class="section-link" href="/publications/">All publications <span aria-hidden="true">&rarr;</span></a>
       </div>
-      <div class="paper-row" id="publications-section" data-limit="5" data-view="pages"></div>
+      <div class="paper-feature">
+        <div class="paper-list" id="publications-section" data-limit="4" data-view="feature"></div>
+        <div class="paper-preview" id="paper-preview" aria-hidden="true"></div>
+      </div>
     </section>
 
   </main>
 
   <site-footer></site-footer>
 
-  <script src="js/publications.js?v=20270111"></script>
-  <script src="js/home.js?v=20270111"></script>
+  <script src="js/publications.js?v=20270112"></script>
+  <script src="js/home.js?v=20270112"></script>
 </body>
 </html>
