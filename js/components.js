@@ -99,7 +99,7 @@ customElements.define('site-header', class extends HTMLElement {
           <div class="header-brand">
           ${onHome() ? '' : '<a class="home-link" href="/">Hong Lab</a>'}
           <div class="header-affiliations">
-            <a class="affil-geisel" href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/shield-grey.png?v=20261006" alt="" width="140" height="184"></a>
+            <a class="affil-geisel" href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/shield-grey.webp" alt="" width="140" height="184"></a>
           </div>
           </div>
           <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
@@ -313,10 +313,10 @@ customElements.define('site-footer', class extends HTMLElement {
 
           <div class="footer-base">
             <div class="footer-logos" role="group" aria-label="Affiliations">
-              <a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/geisel-sm.png" alt="" width="645" height="220" loading="lazy"></a>
-              <a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener" aria-label="Center for Quantitative Biology"><img src="/assets/logos/cqb.png?v=20261006" alt="" width="493" height="298" loading="lazy"></a>
-              <a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener" aria-label="Integrative Neuroscience at Dartmouth"><img src="/assets/logos/ind-sm.png" alt="" width="194" height="220" loading="lazy"></a>
-              <a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener" aria-label="Dartmouth Health"><img src="/assets/logos/dartmouth-health.png?v=20261006" alt="" width="450" height="127" loading="lazy"></a>
+              <a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/geisel-sm.webp" alt="" width="645" height="220" loading="lazy"></a>
+              <a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener" aria-label="Center for Quantitative Biology"><img src="/assets/logos/cqb.webp" alt="" width="493" height="298" loading="lazy"></a>
+              <a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener" aria-label="Integrative Neuroscience at Dartmouth"><img src="/assets/logos/ind-sm.webp" alt="" width="194" height="220" loading="lazy"></a>
+              <a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener" aria-label="Dartmouth Health"><img src="/assets/logos/dartmouth-health.webp" alt="" width="450" height="127" loading="lazy"></a>
             </div>
             <p class="footer-copy">&copy; ${YEAR} Hong Lab, Geisel School of Medicine at Dartmouth</p>
           </div>
