@@ -1,89 +1,101 @@
 {
-  "_note": "Journal logos shown beside each paper on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published. \"shape\" is \"wide\" for a wordmark (shown as it is) or \"round\" for a compact emblem (shown on a disc). \"dark\": true puts a white wordmark on a dark plate.",
+  "_note": "Journal logos for the round mark beside each paper on the Publications page, keyed by the journal's abbreviation (an entry's \"abbr\"). A journal without one here gets its abbreviation typeset instead. Each entry records where its file came from: Wikimedia Commons (with the licence), or the journal's own website. Logos are trademarks of their owners, used here only to show where a paper was published. \"shape\" is \"wide\" for a wordmark or \"round\" for a compact emblem. \"aspect\" is the file's width divided by its height: a wordmark wider than 3.4 to 1 would be too small to read inside the mark, so its journal gets the typeset abbreviation as well (the file is kept in case the mark changes). \"dark\": true means the wordmark is drawn in white.",
   "logos": {
     "PLOS Digit Health": {
       "file": "assets/logos/journals/plos.svg",
       "source": "https://commons.wikimedia.org/wiki/File:PLOS_logo_2012_(semi-crop).svg",
       "licence": "CC BY 3.0",
       "mark": "publisher family",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 3.04
     },
     "Proc SPIE Int Soc Opt Eng": {
       "file": "assets/logos/journals/spie.svg",
       "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
       "licence": "Public domain",
       "mark": "publisher family",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 3.35
     },
     "J Biomed Opt": {
       "file": "assets/logos/journals/spie.svg",
       "source": "https://commons.wikimedia.org/wiki/File:SPIE_logo.svg",
       "licence": "Public domain",
       "mark": "publisher family",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 3.35
     },
     "IEEE Trans Biomed Eng": {
       "file": "assets/logos/journals/ieee.svg",
       "source": "https://commons.wikimedia.org/wiki/File:IEEE_logo.svg",
       "licence": "Public domain",
       "mark": "publisher family",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 1.78
     },
     "J Neurosurg": {
       "file": "assets/logos/journals/jns.png",
       "source": "https://thejns.org/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 4.76
     },
     "J Neurosurg Case Lessons": {
       "file": "assets/logos/journals/jns-case-lessons.png",
       "source": "https://thejns.org/caselessons",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 2.49
     },
     "eNeuro": {
       "file": "assets/logos/journals/eneuro.png",
       "source": "https://www.eneuro.org/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 2.16
     },
     "Front Neuroanat": {
       "file": "assets/logos/journals/frontiers.png",
       "source": "https://www.frontiersin.org/journals/neuroanatomy",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "publisher family",
-      "shape": "round"
+      "shape": "round",
+      "aspect": 0.83
     },
     "Res Sq": {
       "file": "assets/logos/journals/research-square.svg",
       "source": "https://www.researchsquare.com/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 3.63
     },
     "Surg Neurol Int": {
       "file": "assets/logos/journals/sni.png",
       "source": "https://surgicalneurologyint.com/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal (the square emblem from its wordmark)",
-      "shape": "round"
+      "shape": "round",
+      "aspect": 1.34
     },
     "Nat Neurosci": {
       "file": "assets/logos/journals/nature-neuroscience.svg",
       "source": "https://www.nature.com/neuro/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 8.5
     },
     "N Engl J Med": {
       "file": "assets/logos/journals/nejm.png",
       "source": "https://commons.wikimedia.org/wiki/File:The_New_England_Journal_of_Medicine_logo.svg",
       "licence": "Public domain",
       "mark": "journal",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 6.44
     },
     "Neurosurgery": {
       "file": "assets/logos/journals/neurosurgery.png",
@@ -91,7 +103,8 @@
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
       "shape": "wide",
-      "dark": true
+      "dark": true,
+      "aspect": 4.08
     },
     "Oper Neurosurg": {
       "file": "assets/logos/journals/operative-neurosurgery.png",
@@ -99,14 +112,16 @@
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "journal",
       "shape": "wide",
-      "dark": true
+      "dark": true,
+      "aspect": 3.65
     },
     "J Neurosurg Pediatr": {
       "file": "assets/logos/journals/jns.png",
       "source": "https://thejns.org/",
       "licence": "From the journal's own site; trademark of its owner",
       "mark": "publisher family (the JNS mark; the journal has no separate one)",
-      "shape": "wide"
+      "shape": "wide",
+      "aspect": 4.76
     }
   }
 }

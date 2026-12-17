@@ -5,15 +5,15 @@
    entry has an "image", otherwise a plain sheet with the journal's name.
 
    Publications page: every paper, grouped by year, with
-   - a row of first pages across the top (the entries that have an image),
    - a filter (all papers, or those with the PI as first or senior author),
    - a search across titles, authors, journals and years,
    - a "Jump to year" menu that glides down the page to that year,
-   - beside each paper, its links (the publisher, PubMed, and the free
-     full text in PubMed Central if there is one) and the journal's mark:
-     its logo if data/journal-logos.json has one (a wordmark as it is, a
-     compact emblem on a disc), otherwise its standard abbreviation
-     typeset in a round badge. */
+   - for each paper: its title (which leads to the publisher), authors
+     and journal; after the journal, quietly, its other links (PubMed,
+     and the free full text in PubMed Central if there is one); and at
+     the row's end the journal's mark, always the same white disc,
+     holding its logo if data/journal-logos.json has one and otherwise
+     its standard abbreviation. */
 
 const PI = 'Hong J';
 
@@ -35,23 +35,21 @@ const allLinks = (pub) => {
   return links;
 };
 
-// The journal badge: the abbreviation in a circle, its ring in one of a few
-// colours (always the same one for a given journal), the type sized to fit.
-const RINGS = ['#3E8E88', '#8B6FE0', '#C4506F', '#C9923A', '#4A86C9'];
-function badge(pub, journal, logos) {
+// The journal's mark: one white disc for every paper. It holds the journal's
+// logo where there is one (a wordmark is fitted to the disc's width), and
+// otherwise the journal's abbreviation, the type sized to fit.
+function mark(pub, journal, logos) {
   const text = pub.abbr || journal;
   const logo = logos[text];
-  if (logo && logo.file) {
-    // A compact emblem sits on a white disc; a wordmark is shown as it is, on a white plate.
-    const cls = logo.shape === 'wide' ? `pub-logo${logo.dark ? ' is-dark' : ''}` : 'pub-badge has-logo';
+  // A very wide wordmark would be too small to read in the disc.
+  if (logo && logo.file && !(logo.aspect > 3.4)) {
+    const cls = ['pub-mark', 'has-logo', logo.shape === 'wide' ? 'is-wide' : '', logo.dark ? 'is-dark' : ''].filter(Boolean).join(' ');
     return `<span class="${cls}" aria-hidden="true"><img src="/${logo.file}" alt="" loading="lazy" decoding="async"></span>`;
   }
   const words = text.split(/\s+/);
   const longest = Math.max(...words.map((w) => w.length));
-  const size = longest >= 15 ? 0.625 : longest >= 13 ? 0.6875 : longest >= 10 ? 0.8125 : text.length > 20 ? 0.75 : text.length <= 7 ? 1.125 : 0.9375;
-  let hash = 0;
-  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) % 9973;
-  return `<span class="pub-badge" style="--ring:${RINGS[hash % RINGS.length]};font-size:${size}rem" aria-hidden="true">${text}</span>`;
+  const size = longest >= 15 ? 0.5625 : longest >= 13 ? 0.625 : longest >= 10 ? 0.7188 : text.length > 20 ? 0.6875 : text.length <= 7 ? 1 : 0.8125;
+  return `<span class="pub-mark" style="font-size:${size}rem" aria-hidden="true">${text}</span>`;
 }
 
 function pageCard(pub, year, tag) {
@@ -117,24 +115,28 @@ async function loadPublications() {
       article.innerHTML = `
         <h3 class="pub-title">${title}</h3>
         <p class="pub-authors">${emphasize(pub.authors)}</p>
-        <p class="pub-venue"><span class="pub-journal">${journal}</span>${rest}${pub.preprint ? '<span class="pub-tag">Preprint</span>' : ''}</p>`;
+        <p class="pub-venue"><span class="pub-venue-text"><span class="pub-journal">${journal}</span>${rest}${pub.preprint ? '<span class="pub-tag">Preprint</span>' : ''}</span></p>`;
 
-      const side = document.createElement('div');
-      side.className = 'pub-side';
-      const links = document.createElement('div');
-      links.className = 'pub-links';
-      allLinks(pub).forEach((link) => {
-        const a = document.createElement('a');
-        a.href = link.url;
-        a.className = 'pub-link';
-        a.textContent = link.label;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        links.appendChild(a);
-      });
-      side.appendChild(links);
-      side.insertAdjacentHTML('beforeend', badge(pub, journal, logos));
-      article.appendChild(side);
+      // The title already leads to the publisher, so only the other ways
+      // to the paper are listed, after the journal.
+      const others = allLinks(pub).filter((link) => link.url !== href);
+      if (others.length) {
+        const plainTitle = article.querySelector('.pub-title').textContent.trim();
+        const links = document.createElement('span');
+        links.className = 'pub-links';
+        others.forEach((link) => {
+          const a = document.createElement('a');
+          a.href = link.url;
+          a.className = 'pub-link';
+          a.textContent = link.label;
+          a.setAttribute('aria-label', `${link.label}: ${plainTitle}`);
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          links.appendChild(a);
+        });
+        article.querySelector('.pub-venue').appendChild(links);
+      }
+      article.insertAdjacentHTML('beforeend', mark(pub, journal, logos));
       list.appendChild(article);
 
       const names = pub.authors.split(/,\s*/);
