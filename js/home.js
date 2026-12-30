@@ -1,8 +1,7 @@
 /* =========================
    The lab's faces
-   Small portraits from data/people.json beside "Meet the team": the PI,
-   then everyone in the order of the People page. CSS shows as many as
-   fit on one line.
+   Small portraits from data/people.json above "The team", at the foot of
+   the page: the PI, then everyone in the order of the People page.
 ========================= */
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -67,6 +66,211 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
+});
+
+/* =========================
+   The papers
+   data/publications.json, fetched once for the two parts of this page that
+   show papers: the strip of first pages and the lists under the research
+   areas. Both are in the order of the file, newest first.
+========================= */
+
+const papersBy = fetch('/data/publications.json', { cache: 'no-store' })
+    .then((res) => res.json())
+    .then((data) => (wanted) => data.years.flatMap((group) => group.items
+        .filter((pub) => pub.links && pub.links[0] && wanted(pub))
+        .map((pub) => ({
+            href: pub.links[0].url,
+            title: pub.title,
+            journal: pub.venue.replace(/,\s*\d.*$/, ''),       // without the volume and pages
+            year: group.year,
+            image: pub.image,
+        }))))
+    .catch(() => () => []);
+
+/* =========================
+   First pages
+   The first page of every paper that has one ("image" in
+   data/publications.json) on a strip the full width of the window, in
+   order: the newest at the left, the oldest at the right. It drifts
+   slowly to the left on its own. It has two ends rather than running
+   round in a loop, so that an old paper never stands beside a new one:
+   at the last page it waits a moment, glides back to the newest and sets
+   off again. It can be moved by hand between the two ends (drag, swipe,
+   sideways scroll). It has no pause; it holds still only while a page has
+   keyboard focus, which it would otherwise carry out of view, and under
+   prefers-reduced-motion. Each page is a link to its paper.
+========================= */
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const strip = document.getElementById('paper-strip');
+    if (!strip) return;
+
+    const papers = (await papersBy)((pub) => pub.image);
+    if (!papers.length) { strip.hidden = true; return; }    // the button below still leads to them all
+
+    const track = document.createElement('ul');
+    track.className = 'paper-track';
+    track.innerHTML = papers.map((paper) => `
+        <li><a href="${paper.href}" target="_blank" rel="noopener noreferrer" draggable="false">
+            <img src="/${paper.image}" alt="${paper.title.replace(/<[^>]*>/g, '').replace(/"/g, '&quot;')}" width="560" height="725" loading="lazy" decoding="async" draggable="false">
+            <span class="paper-journal"><span>${paper.journal}</span>, ${paper.year}</span>
+        </a></li>`).join('');
+    strip.append(track);
+
+    const SPEED = 26;         // pixels a second: a page takes about ten seconds to pass its own width
+    const EASE = 0.4;         // seconds to take up, or lose, most of a change in speed
+    const WAIT = 3;           // seconds at the oldest page before going back to the newest
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let x = 0, v = 0;         // where the strip is, and how fast it is going (leftward is negative)
+    let end = 0;              // where it is when the oldest page is in full view; the newest is at 0
+    let glide = null;         // a smooth move under way: back to the newest, or to a page with focus
+    let grip = null;          // the finger or mouse button that has hold of it
+    let focused = false, seen = false, dragged = false;
+    let waited = 0, frame = 0, last = 0;
+
+    const within = (place) => Math.max(end, Math.min(0, place));
+    const drifting = () => !still && seen && !focused && end < 0;
+    const show = () => { track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`; };
+
+    const tick = (now) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (glide) {
+            const t = Math.min(1, (now - glide.began) / glide.time);
+            x = glide.from + (glide.to - glide.from) * (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+            if (t === 1) glide = null;
+        } else if (!grip) {
+            v += ((drifting() ? -SPEED : 0) - v) * (1 - Math.exp(-dt / EASE));
+            x = within(x + v * dt);
+            waited = x === end && drifting() ? waited + dt : 0;
+            if (waited > WAIT) glideTo(0, 1200 - end * 0.5);
+        }
+        const going = glide || grip || drifting() || Math.abs(v) > 1;
+        if (!going) { v = 0; x = Math.round(x); }           // at rest on a whole pixel, so the pages are sharp
+        show();
+        frame = going ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+        if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    };
+    function glideTo(place, time) {
+        glide = { from: x, to: within(place), began: performance.now(), time: still ? 1 : time };
+        v = 0;
+        waited = 0;
+        wake();
+    }
+
+    const fit = () => {
+        end = Math.min(0, strip.clientWidth - track.offsetWidth);
+        x = within(x);
+        show();
+    };
+    fit();
+    window.addEventListener('resize', fit);
+
+    // By hand: drag or swipe it (it keeps some of the push when let go), or
+    // scroll sideways over it. A drag does not count as a click on a page.
+    strip.addEventListener('pointerdown', (e) => {
+        dragged = false;
+        if (e.button) return;
+        grip = { id: e.pointerId, from: e.clientX, at: e.clientX, time: e.timeStamp };
+        glide = null;
+        v = 0;
+        wake();
+    });
+    strip.addEventListener('pointermove', (e) => {
+        if (!grip || e.pointerId !== grip.id) return;
+        if (!dragged) {
+            if (Math.abs(e.clientX - grip.from) < 6) return;
+            dragged = true;
+            grip.at = e.clientX;
+            strip.setPointerCapture(e.pointerId);
+        }
+        const step = e.clientX - grip.at;
+        const dt = Math.max(1, e.timeStamp - grip.time) / 1000;
+        x = within(x + step);
+        v = 0.6 * v + 0.4 * Math.max(-2400, Math.min(2400, step / dt));
+        grip.at = e.clientX;
+        grip.time = e.timeStamp;
+    });
+    const release = (e) => {
+        if (!grip || e.pointerId !== grip.id) return;
+        if (e.timeStamp - grip.time > 80) v = 0;            // held still before letting go
+        grip = null;
+        wake();
+    };
+    window.addEventListener('pointerup', release);          // wherever it is let go
+    window.addEventListener('pointercancel', release);
+    strip.addEventListener('click', (e) => {
+        if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); }    // detail is 0 for the Enter key
+    }, true);
+    strip.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;    // an ordinary scroll down the page
+        e.preventDefault();
+        glide = null;
+        x = within(x - e.deltaX);
+        waited = 0;
+        wake();
+    }, { passive: false });
+
+    // By keyboard: a page that takes focus is brought into full view.
+    track.addEventListener('focusin', (e) => {
+        if (!e.target.matches(':focus-visible')) return;
+        focused = true;
+        const page = e.target.closest('li');
+        const edge = parseFloat(getComputedStyle(track).paddingLeft);
+        const left = page.offsetLeft - track.offsetLeft + (glide ? glide.to : x);
+        if (left < edge || left + page.offsetWidth > strip.clientWidth - edge) {
+            glideTo(edge - (page.offsetLeft - track.offsetLeft), 350);
+        }
+    });
+    track.addEventListener('focusout', () => { focused = false; wake(); });
+    // A browser may scroll the strip itself to reach a page with focus; undo that.
+    strip.addEventListener('scroll', () => { strip.scrollLeft = 0; });
+
+    // Out of sight, it rests. Once it has been seen, the pages still to come
+    // are fetched too, so that none arrives blank.
+    new IntersectionObserver(([entry]) => {
+        seen = entry.isIntersecting;
+        if (seen) track.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+        wake();
+    }).observe(strip);
+});
+
+/* =========================
+   Papers under the research areas
+   Each area lists the papers tagged with it ("area" in
+   data/publications.json), one to a line. An area with none shows nothing.
+========================= */
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const lists = Array.from(document.querySelectorAll('.area-papers'));
+    if (!lists.length) return;
+
+    // A visitor sent to one area (/#novel-therapies) is put there before the
+    // lists exist. Filling the ones above it pushes that area down the page,
+    // so it is brought back to the top, unless they have already moved on.
+    let moved = false;
+    const leave = () => { moved = true; };
+    const signs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    signs.forEach((type) => window.addEventListener(type, leave, { passive: true, once: true }));
+
+    const papers = await papersBy;
+    lists.forEach((list) => {
+        const own = papers((pub) => [].concat(pub.area || []).includes(list.dataset.area));
+        list.innerHTML = own.map((paper) => `
+            <li><a href="${paper.href}" target="_blank" rel="noopener noreferrer">
+                <span class="area-paper-year">${paper.year}</span>
+                <span class="area-paper-title">${paper.title}</span>
+                <span class="area-paper-journal">${paper.journal}</span>
+            </a></li>`).join('');
+        list.hidden = !own.length;
+    });
+
+    const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (target && !moved && target.closest('.home-research')) target.scrollIntoView();
+    signs.forEach((type) => window.removeEventListener(type, leave));
 });
 
 /* =========================

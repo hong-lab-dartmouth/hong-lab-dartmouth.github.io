@@ -1,13 +1,5 @@
-/* Publications, from data/publications.json.
-
-   Homepage (a container with data-view="feature" and data-limit="4"):
-   the newest papers as a list (journal and year, then the whole title),
-   and beside it one first page at a time: the paper being pointed at
-   or, at rest, the newest that has one. A first page is the top of the
-   paper's first page if the entry has an "image"; otherwise a plain
-   sheet with the journal's name.
-
-   Publications page: every paper, grouped by year, with
+/* The Publications page, from data/publications.json: every paper, grouped
+   by year, with
    - a filter (all papers, or those with the PI as first or senior author),
    - a search across titles, authors, journals and years,
    - a "Jump to year" menu that glides down the page to that year,
@@ -16,7 +8,8 @@
      and the free full text in PubMed Central if there is one); and at
      the row's end the journal's mark, always the same white disc,
      holding its logo if data/journal-logos.json has one and otherwise
-     its standard abbreviation. */
+     its standard abbreviation.
+   (The first pages on the homepage are drawn by home.js.) */
 
 const PI = 'Hong J';
 
@@ -55,74 +48,12 @@ function mark(pub, journal, logos) {
   return `<span class="pub-mark" style="font-size:${size}rem" aria-hidden="true">${text}</span>`;
 }
 
-// The homepage list: one row per paper, the whole row a link to it.
-function paperItem(pub, year) {
-  const [journal] = splitVenue(pub.venue);
-  const href = primaryLink(pub);
-  const item = document.createElement(href ? 'a' : 'div');
-  item.className = 'paper-item';
-  if (href) { item.href = href; item.target = '_blank'; item.rel = 'noopener noreferrer'; }
-  item.innerHTML = `
-    <span class="paper-venue">${journal}, ${year}${pub.preprint ? ' (preprint)' : ''}</span>
-    <h3 class="paper-title">${pub.title}</h3>`;
-  return item;
-}
-
-// Its first page (fetched only once it is about to be shown), or a plain sheet.
-function paperPage(pub, year) {
-  const [journal] = splitVenue(pub.venue);
-  const page = document.createElement('div');
-  page.className = 'paper-page';
-  page.innerHTML = pub.image
-    ? `<img data-src="/${pub.image}" alt="" width="600" height="720" decoding="async">`
-    : `<div class="paper-page-plain"><span class="paper-page-journal">${journal}</span><span class="paper-page-issue">${year}</span></div>`;
-  return page;
-}
-
 async function loadPublications() {
   const res = await fetch('/data/publications.json', { cache: 'no-store' });
   if (!res.ok) throw new Error('Could not load publications.json');
   const data = await res.json();
   const container = document.getElementById('publications-section');
 
-  /* ---- Homepage: the newest few as a list, with one first page beside it ---- */
-  if (container.dataset.view === 'feature') {
-    const preview = document.getElementById('paper-preview');
-    const pages = [];
-    let remaining = Number(container.dataset.limit) || Infinity;
-    data.years.forEach((group) => {
-      group.items.slice(0, Math.max(0, remaining)).forEach((pub) => {
-        remaining -= 1;
-        const item = paperItem(pub, group.year);
-        container.appendChild(item);
-        if (!preview) return;
-        const page = paperPage(pub, group.year);
-        preview.appendChild(page);
-        pages.push(page);
-        // Pointing at a paper (or tabbing to it) brings up its page.
-        const show = () => {
-          const img = page.querySelector('img[data-src]');
-          if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
-          pages.forEach((p) => p.classList.toggle('is-active', p === page));
-        };
-        item.addEventListener('pointerenter', show);
-        item.addEventListener('focus', show);
-        page.show = show;
-      });
-    });
-    // At rest: the newest paper that has a first page (else simply the newest).
-    // Narrow screens hide the page, so it is not fetched there unless the
-    // window later grows wide enough to show it.
-    const first = pages.find((p) => p.querySelector('img')) || pages[0];
-    if (first) {
-      const wide = window.matchMedia('(min-width: 861px)');
-      if (wide.matches) first.show();
-      else wide.addEventListener('change', () => { if (!pages.some((p) => p.classList.contains('is-active'))) first.show(); }, { once: true });
-    }
-    return;
-  }
-
-  /* ---- Publications page ---- */
   // Journal logos are optional: without the file, every badge is typeset.
   const logos = await fetch('/data/journal-logos.json')
     .then((r) => (r.ok ? r.json() : {}))
