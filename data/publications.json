@@ -10,7 +10,7 @@
           "abbr": "PLOS Digit Health",
           "pmid": "42970545",
           "pmcid": "PMC13726916",
-          "image": "assets/img/papers/42970545.jpg",
+          "image": "assets/img/papers/42970545.webp",
           "area": "computational-neuroscience",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1371/journal.pdig.0001814" }
@@ -36,7 +36,7 @@
           "pmcid": "PMC13742797",
           "also_pmids": ["42818212"],
           "preprint": true,
-          "image": "assets/img/papers/42999522.jpg",
+          "image": "assets/img/papers/42999522.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.21203/rs.3.rs-10885314/v1" },
             { "label": "bioRxiv", "url": "https://doi.org/10.64898/2026.09.21.753190" }
@@ -49,7 +49,7 @@
           "abbr": "Front Neuroanat",
           "pmid": "42856676",
           "pmcid": "PMC13649713",
-          "image": "assets/img/papers/42856676.jpg",
+          "image": "assets/img/papers/42856676.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.3389/fnana.2026.1982557" }
           ]
@@ -61,7 +61,7 @@
           "abbr": "eNeuro",
           "pmid": "42642329",
           "pmcid": "PMC13640863",
-          "image": "assets/img/papers/42642329.jpg",
+          "image": "assets/img/papers/42642329.webp",
           "area": "novel-therapies",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1523/ENEURO.0116-26.2026" }
@@ -74,6 +74,7 @@
           "abbr": "Neurooncol Adv",
           "pmid": "42713184",
           "pmcid": "PMC13552376",
+          "image": "assets/img/papers/42713184.webp",
           "area": "epilepsy-mechanisms",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/noajnl/vdag219" }
@@ -86,6 +87,7 @@
           "abbr": "BMJ Neurol Open",
           "pmid": "42427934",
           "pmcid": "PMC13347900",
+          "image": "assets/img/papers/42427934.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1136/bmjno-2026-001632" }
           ]
@@ -156,6 +158,7 @@
           "abbr": "Brain",
           "pmid": "39869456",
           "pmcid": "PMC12073987",
+          "image": "assets/img/papers/39869456.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/brain/awaf022" }
           ]
@@ -234,6 +237,7 @@
           "abbr": "Brain",
           "pmid": "38808482",
           "pmcid": "PMC11370807",
+          "image": "assets/img/papers/38808482.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/brain/awae173" }
           ]
@@ -399,6 +403,7 @@
           "abbr": "J Biomed Opt",
           "pmid": "31401816",
           "pmcid": "PMC6689142",
+          "image": "assets/img/papers/31401816.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1117/1.JBO.24.8.080501" }
           ]
@@ -410,6 +415,7 @@
           "abbr": "Surg Neurol Int",
           "pmid": "31528470",
           "pmcid": "PMC6744759",
+          "image": "assets/img/papers/31528470.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.25259/SNI-305-2019" }
           ]
@@ -627,6 +633,7 @@
           "abbr": "Hum Mol Genet",
           "pmid": "22493001",
           "pmcid": "PMC3373242",
+          "image": "assets/img/papers/22493001.webp",
           "links": [
             { "label": "DOI", "url": "https://doi.org/10.1093/hmg/dds126" }
           ]

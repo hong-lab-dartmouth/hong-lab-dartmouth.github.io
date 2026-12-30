@@ -1,0 +1,42 @@
+# Runs the same two checks a person or a coding agent runs before opening a
+# pull request (see AGENTS.md), so a change that breaks a page cannot reach
+# main unnoticed. The screenshots it takes are attached to the run for whoever
+# reviews the pull request.
+name: Site check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Static check
+        run: python3 scripts/check_site.py
+      - name: Browser check
+        run: node scripts/browser_check.mjs
+      - name: Attach screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: .screenshots/
+          if-no-files-found: ignore
+          retention-days: 14

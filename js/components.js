@@ -16,13 +16,14 @@
 // as external.
 const YEAR = new Date().getFullYear();
 const NAV = [
-  { label: 'Research', href: '/research/',
+  // The research areas are sections of the homepage; each link is its id.
+  { label: 'Research', href: '/#research',
     groups: [{ title: 'Research areas', links: [
-      ['Molecular &amp; Cellular Mechanisms of Epilepsy', '/research/epilepsy-mechanisms/'],
-      ['AI &amp; Computational Neuroscience', '/research/computational-neuroscience/'],
-      ['Novel Therapies in Neurological Disease', '/research/novel-therapies/'],
-      ['Neurosurgical Care, Access &amp; Ethics', '/research/care-access-ethics/'],
-      ['Epilepsy Surgery &amp; Outcomes', '/research/surgery-outcomes/'],
+      ['Molecular &amp; Cellular Mechanisms of Epilepsy', '/#epilepsy-mechanisms'],
+      ['AI &amp; Computational Neuroscience', '/#computational-neuroscience'],
+      ['Novel Therapies in Neurological Disease', '/#novel-therapies'],
+      ['Neurosurgical Care, Access &amp; Ethics', '/#care-access-ethics'],
+      ['Epilepsy Surgery &amp; Outcomes', '/#surgery-outcomes'],
     ] }] },
   { label: 'People', href: '/people/',
     groups: [
@@ -199,17 +200,11 @@ customElements.define('site-header', class extends HTMLElement {
       if (e.key === 'Escape' && active) { const top = active.querySelector('.nav-top'); closeMenu(); top.blur(); }
     });
     window.addEventListener('resize', closeMenu);
-    // A link in the sheet to a place on this same page: close, and glide there.
-    this.querySelectorAll('.nav-panel a').forEach((a) => a.addEventListener('click', (e) => {
-      const url = new URL(a.href, location.href);
-      const here = url.pathname === location.pathname && url.hash.length > 1 && document.getElementById(url.hash.slice(1));
+    // A link in the menu to a place on this same page (on the homepage, the
+    // research areas): close, and glide there.
+    this.querySelectorAll('.main-nav a').forEach((a) => a.addEventListener('click', (e) => {
       closeMenu();
-      if (here && window.glideTo && !(e.metaKey || e.ctrlKey || e.shiftKey)) {
-        e.preventDefault();
-        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-        window.glideTo(here);
-        history.replaceState(null, '', url.hash);
-      }
+      glideIfHere(a, e);
     }));
 
     // Scroll: the bar stays in reach on every page; it turns translucent
@@ -234,6 +229,19 @@ customElements.define('site-header', class extends HTMLElement {
     onScroll();
   }
 });
+
+// A link to a place on the page it is on glides there instead of jumping.
+// Any other link is left to the browser. Returns whether it took the click.
+const glideIfHere = (a, e) => {
+  const url = new URL(a.href, location.href);
+  const here = url.pathname === location.pathname && url.hash.length > 1 && document.getElementById(url.hash.slice(1));
+  if (!here || !window.glideTo || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return false;
+  e.preventDefault();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  window.glideTo(here);
+  history.replaceState(null, '', url.hash);
+  return true;
+};
 
 /* =============================================================
    Email addresses are kept out of the pages' source so that address
@@ -322,6 +330,8 @@ customElements.define('site-footer', class extends HTMLElement {
           </div>
         </div>
       </footer>`;
+    this.querySelectorAll('.footer-col a[href*="#"]').forEach((a) =>
+      a.addEventListener('click', (e) => glideIfHere(a, e)));
   }
 });
 

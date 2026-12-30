@@ -67,7 +67,7 @@ To add something by hand (for example a paper that is not in PubMed), add an ite
 
 "Hong J" is bolded automatically in the author list.
 
-**First pages.** The homepage lists the four newest papers (journal and year, then the whole title; the count is `data-limit` on `#publications-section` in [`index.html`](index.html)) and shows one first page beside the list: the paper being pointed at or, at rest, the newest that has one. An entry with an `"image"` shows that picture; one without shows a plain sheet with the journal's name. On phones the list stands alone. (The Publications page itself is a plain list, without pages.) To add one, save the top of the paper's first page as a 600×720px JPEG in `assets/img/papers/` and add `"image": "assets/img/papers/<name>.jpg"` to the entry. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are.
+**First pages.** The homepage shows the first page of every paper that has one, on a strip the full width of the window that drifts slowly to the left ([`js/home.js`](js/home.js), "First pages"). It keeps the order of this file, the newest at the left, and has two ends rather than looping; each page leads to its paper. To add one, save the paper's whole first page as a 560×725px WebP or JPEG (under about 100 KB) in `assets/img/papers/`, named by its PubMed ID, and add `"image": "assets/img/papers/<PubMed ID>.webp"` to the entry. If the paper's own page is a narrower shape, leave white at its sides rather than cropping it. Only do this for open-access papers whose licence allows reuse (CC BY, CC BY-NC and similar, not "no derivatives"); the ones there now all are. The licence is printed in the paper, and PubMed Central gives out the PDFs of open-access papers for download, e.g. `https://pmc-oa-opendata.s3.amazonaws.com/PMC13552376.1/PMC13552376.1.pdf`.
 
 **Journal marks and links.** On the Publications page a paper's title is the link to the publisher (the first entry in its `"links"`). After the journal's name come its other links, quietly: PubMed (from `"pmid"`) and the free full text in PubMed Central (from `"pmcid"`, if there is one). The sync fills in those fields. At the end of every row is the journal's mark: the same white disc each time, holding the journal's standard abbreviation (the entry's `"abbr"`, e.g. `"J Neurosurg"`; without one the full name is used) or its logo.
 
@@ -95,9 +95,13 @@ Everything but `name` is optional. Keep the description to a sentence or two. A 
 
 ### Edit the research areas
 
-Each research area has a page of its own: `research/<id>/index.html` (`epilepsy-mechanisms`, `computational-neuroscience`, `novel-therapies`, `care-access-ethics`, `surgery-outcomes`), with its name over its drawing, its description, its related papers and links to the other areas. [`research/index.html`](research/index.html) lists the five; the homepage shows them as tiles in two staggered rows, two halves over three thirds ([`index.html`](index.html), `.research-feature`; a list on phones); and the menu's Research sheet lists them (`NAV` in `js/components.js`). To change an area's text, edit its own page. To add or rename an area, update all four places (and the "Other research areas" cards at the foot of each area's page, which use the same `.research-tile` markup). If the number of areas changes, refit the homepage rows (`.research-feature` in `css/style.css`: the first two tiles span half the width, the rest a third). The drawings are ink set straight on the page, their edges fading out; under the pointer the tile takes a faint violet wash. The colours are the `--plate`, `--plate-wash` and `--art-*` variables in `css/style.css`. To use a real image instead of a drawing, put an `<img>` in place of the `<svg>` inside `.research-art`.
+The research areas are written out in full on the homepage ([`index.html`](index.html)), one `<article class="area-band">` each, so that a visitor reads them by scrolling instead of clicking away. An area's `id` is its name in the address (`epilepsy-mechanisms`, `computational-neuroscience`, `novel-therapies`, `care-access-ethics`, `surgery-outcomes`): `honglab.bio/#novel-therapies` opens the page at that area, and the menu's Research sheet links to each (`NAV` in `js/components.js`). Each is a name and a paragraph (`.area-words`) close beside an ink drawing (`.research-art`), with its papers in a full-width list underneath (`.area-papers`). The words and the drawing swap sides from one area to the next (`.area-band` in `css/style.css`; one column on phones).
 
-**Related papers.** An area's page lists every paper whose entry in `data/publications.json` has `"area"` set to that area's id, newest first. Tag a paper to make it appear; an area with no tagged papers simply shows none.
+To change an area's text, edit its paragraph in `index.html`. To add an area, copy a whole `<article class="area-band">`, give it a new `id` (and the same value in its list's `data-area`), and add a link to it in `NAV`; the sides keep alternating by themselves. To rename an area's id, also change it in `NAV`, in the `"area"` tags in `data/publications.json`, and in the name of its folder under `research/`. The drawings' colours are the `--art-*` variables in `css/style.css`. To use a real image instead of a drawing, put an `<img>` (with `width`, `height` and an empty `alt`) in place of the `<svg>` inside `.research-art`; it is shown at 240:130.
+
+**Papers under an area.** An area lists every paper whose entry in `data/publications.json` has `"area"` set to that area's id, newest first: year, title, journal, one to a line ([`js/home.js`](js/home.js)). Tag a paper to make it appear; an area with no tagged papers simply shows none.
+
+Until December 2026 each area had a page of its own (`/research/novel-therapies/`) and `/research/` listed them. Those addresses are kept as small forwarding pages under `research/`, so that old links and search results still arrive at the right section; a new area does not need one.
 
 ### Email addresses
 
@@ -111,9 +115,9 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero; then who we are, a row of research areas, newest papers)
+├── index.html          # Home (hero, who we are, first pages, research areas, everyone's faces)
 ├── 404.html            # Shown for any address that does not exist
-├── research/           # /research/ and a page per area (/research/novel-therapies/ …)
+├── research/           # Old addresses of the research areas; each forwards to its section of Home
 ├── people/             # /people/
 ├── publications/       # /publications/
 ├── software/           # /software/
@@ -122,11 +126,10 @@ These are shared across every page as web components in [`js/components.js`](js/
 ├── css/style.css       # All styles
 ├── js/
 │   ├── components.js   # Shared <site-header> / <site-footer> + nav
-│   ├── home.js         # Homepage: team faces, hero scroll effect, photo slideshow
+│   ├── home.js         # Homepage: hero scroll effect, slideshow, moving first pages, papers by area, faces
 │   ├── people.js       # Renders the team grid + bio modal
-│   ├── publications.js # Renders the bibliography (and the homepage's newest papers)
+│   ├── publications.js # Renders the bibliography
 │   ├── software.js     # Renders the software page
-│   ├── research.js     # Lists a research area's related papers on its page
 │   └── gallery.js      # Gallery/Timeline views, photo viewer
 ├── data/
 │   ├── people.json
@@ -134,7 +137,14 @@ These are shared across every page as web components in [`js/components.js`](js/
 │   ├── journal-logos.json     # Which journals have a logo for their badge
 │   └── software.json
 ├── scripts/
-│   └── sync_publications.py   # Adds new papers from the NCBI bibliography
+│   ├── sync_publications.py   # Adds new papers from the NCBI bibliography
+│   ├── check_site.py          # Static check: links, data files, page basics
+│   ├── browser_check.mjs      # Opens every page in Chrome; takes screenshots
+│   └── bump_version.py        # New ?v= number for the stylesheet and scripts
+├── AGENTS.md           # Instructions for coding agents (CLAUDE.md points to it)
+├── DESIGN.md           # The look of the site and the reasons for it
+├── .claude/skills/     # Step-by-step procedures a coding agent can follow
+├── .github/workflows/  # Runs the checks on every pull request
 ├── assets/             # Images, logos, favicon, and the serif font (assets/fonts/)
 ├── CNAME               # Custom domain (honglab.bio)
 ├── robots.txt
@@ -157,6 +167,21 @@ python3 -m http.server 8799
 
 Then open <http://localhost:8799/>. Opening the `.html` files directly over `file://` will not work, because the pages fetch JSON and rely on root-relative paths.
 
+## Checking a change
+
+Two commands check the site, and both run on every pull request. Neither needs anything installed beyond Python 3, Node 22 or newer, and Chrome.
+
+```bash
+python3 scripts/check_site.py     # links, images, data files, page basics; about a second
+node scripts/browser_check.mjs    # opens every page at desktop and phone widths
+```
+
+The first reads the files: every link and image points at something that exists, the data files are well formed, each page has its title and description, the sitemap matches the pages, and no email address is written in a form harvesters can collect. The second opens each page in Chrome and fails on script errors, missing files, sideways scrolling at any width from a small phone to a wide monitor, controls without a name and pages that come up empty. It warns about text with too little contrast against its background (WCAG AA), text under 12px, crowded tap targets under 24px on a phone, and lines of running text longer than about 90 characters. It leaves screenshots of every page in `.screenshots/` (not committed) to look through.
+
+## Working with a coding agent
+
+The site is set up to be edited with a coding agent such as Claude Code. [`AGENTS.md`](AGENTS.md) tells the agent the commands, what counts as done and what not to do; [`DESIGN.md`](DESIGN.md) records the look and the reasons for it; `.claude/skills/` holds the procedures that repeat (adding a person, adding gallery photos, checking, publishing). When the agent gets something wrong twice, add a line to `AGENTS.md`; when a design decision is made, record it in `DESIGN.md`. Both files are short on purpose.
+
 ## Deploying
 
 The site deploys automatically from the `main` branch via GitHub Pages.
@@ -166,4 +191,4 @@ The site deploys automatically from the `main` branch via GitHub Pages.
 
 There is no manual deploy step.
 
-**When you change `css/style.css`, any file in `js/`, or replace a logo/favicon image under the same name,** bump the `?v=` number on its `<link>`/`<script>`/`<img>` references in every page (including the research area pages under `research/`) (and in `js/components.js` for header/footer logos) (e.g. `?v=20261006` → `?v=20261020`). GitHub Pages lets browsers reuse those files for 10 minutes, so without a new number a returning visitor can see the new page with the old styles. The custom domain and HTTPS are already configured in the repository's **Settings → Pages**.
+**When you change `css/style.css` or any file in `js/`,** run `python3 scripts/bump_version.py`, which gives them a new `?v=` number on every page. **When you replace a logo/favicon image under the same name,** bump the `?v=` number on its `<link>`/`<script>`/`<img>` references in every page (and in `js/components.js` for header/footer logos) (e.g. `?v=20261006` → `?v=20261020`). GitHub Pages lets browsers reuse those files for 10 minutes, so without a new number a returning visitor can see the new page with the old styles. The custom domain and HTTPS are already configured in the repository's **Settings → Pages**.
