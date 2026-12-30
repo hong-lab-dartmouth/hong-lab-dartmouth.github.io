@@ -33,7 +33,7 @@ If a check is wrong, fix the check in the same change and say so. Do not work ar
 - The research areas are sections of the homepage (`<article class="area-band">` in `index.html`), and the section's `id` is the area's id. The same ids are used by `NAV` in `js/components.js`, by the `"area"` tags in `data/publications.json` and by the forwarding pages under `research/`. The check compares them.
 - Browsers keep the stylesheet and scripts for ten minutes. A change to them needs a new `?v=` on every page, which `bump_version.py` does.
 - Email addresses are never written as `mailto:` or `name@domain`. README, "Email addresses", has the form to use.
-- A person's photo needs two cropped copies (`sm/`, `xs/`), each centred on the face. Open the crops and look before committing them.
+- A person's photo needs a cropped copy (`sm/`), centred on the face. Open the crop and look before committing it.
 - Paper first pages and journal logos have licence rules. README, "Publications", has them.
 - The Satoshi font files must not be added to this repository (licence). EB Garamond is already here.
 - The publications sync only adds entries; hand edits to existing ones are safe and stay.

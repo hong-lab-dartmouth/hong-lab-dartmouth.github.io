@@ -13,7 +13,6 @@ colors:
   hero-ink: "#120624"
   violet: "#5B3FA8"
   accent-bright: "#3E8E88"
-  accent-wash: "#ECE9E4"
   frame-line: "#C9C4BC"
 typography:
   serif: EB Garamond
@@ -30,7 +29,7 @@ The values above are exact. The rest of this file is the reasoning, so that a ne
 
 ## Overview
 
-The site should read as the work of a serious lab that is also a good place to be: quiet, confident, quick to take in. The opening image is one of the lab's own micrographs and it carries nearly all of the colour on the site. Everything under it is warm paper, plum ink and space.
+The site should read as the work of a serious lab that is also a good place to be: quiet, confident, quick to take in. The opening image is one of the lab's own micrographs, and it carries nearly all of the colour on the site. Every page closes on the other end of the same nerve in dimmer light: its colours kept, at about 60% of their brightness, so that it does not compete. Everything under it is warm paper, plum ink and space.
 
 A visitor is usually a prospective student, a collaborator or a reviewer. They want to know what the lab studies, who is in it, what it has published and how to get in touch, in that order, without reading paragraphs to find out.
 
@@ -38,7 +37,7 @@ A visitor is usually a prospective student, a collaborator or a reviewer. They w
 
 - The page is warm off-white (`bg`) and the text plum-black (`text`). Greys are tinted toward the plum of the micrograph, never neutral grey.
 - `violet` is for interaction only: links, the selected filter, focus rings, the faint wash under the pointer.
-- `accent-bright` (teal) marks a functional cue and nothing else: the rule on the footer, a link under the pointer there, a focus ring on the dark banner. It does not appear inside drawings or as decoration.
+- `accent-bright` (teal) marks a functional cue and nothing else: a footer link under the pointer, a focus ring on the banner or the footer, the lab's pin on the map. It does not appear inside drawings or as decoration.
 - Colour beyond these arrives with real material: a photograph, a micrograph, a journal's logo. Logos rest in grey and take their own colours when their row is pointed at.
 - Large areas of saturated colour break the flow of the page. A block that needs to stand apart does it with space or a slightly different surface, not a coloured panel.
 - Body text meets WCAG AA contrast (4.5:1) against its background. Check any new text colour.
@@ -53,13 +52,14 @@ A visitor is usually a prospective student, a collaborator or a reviewer. They w
 
 ## Layout
 
-- Every band of every page (header, content, footer) shares the same left and right edges. Two things on the homepage run the full width of the window instead: the opening image and the strip of papers' first pages.
+- Every band of every page shares the same left and right edges. Three things run the full width of the window instead: the homepage's opening image, its strip of papers' first pages, and the footer.
 - Pages are compact. An inner page is one or two screens. Prefer a tighter arrangement, a filter or a folded detail to a longer page.
-- The homepage is the exception, on purpose: the research areas are written out in full there, one after another, because reading them by scrolling beats clicking away to a page each and back. It is about six screens. Each area is a name, one paragraph and a drawing, and the two sides swap from one area to the next so the run does not read as a list. Its papers follow in small type across the whole frame, one line each (year, title, journal), and then plenty of room before the next area: much more between areas than within one.
+- The homepage is the exception, on purpose: the research areas are written out in full there, one after another, because reading them by scrolling beats clicking away to a page each and back. It is about six screens, and then the footer. Each area is a name, one paragraph and a drawing, and the two sides swap from one area to the next so the run does not read as a list. Its papers follow in small type across the whole frame, one line each (year, title, journal), and then plenty of room before the next area: much more between areas than within one.
 - A picture sits close to the words it belongs to, level with them, with no empty column between.
 - What is obvious is not labelled: there is no heading over the first pages or over the research areas. (Screen readers get one, as an `aria-label`.)
-- The way on from a band is a button in the middle under it, where the pointer already is, not a link off in a corner. Its words are as few as will do: "All photos", not "See all photos".
+- The way on from a band is a plain link in the middle under it, where the pointer already is, not off in a corner. No pill, box or outline goes around it: space sets it apart. (A link that belongs to one element stays with it, like the one in the slideshow's own bar or the two under Dr. Hong's details.) Its words are as few as will do: "All photos", not "See all photos".
 - A short page still fills the first screen, so the footer always needs a scroll to reach.
+- The footer is tall and nearly empty on purpose: the picture, then the lab's name, the links and the partner marks on the middle line. Its presence comes from the image and the space, so do not fill it with columns.
 - Sections are separated by space and by their headings. Hairline rules between sections make the page rigid; use them sparingly, inside a component, if at all.
 - Tiles in a set are near the same size. In the gallery no photograph dominates the others.
 - The header stays visible while scrolling. Its menu sheet opens directly under the item being pointed at.

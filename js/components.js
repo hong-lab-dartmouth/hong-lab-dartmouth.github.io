@@ -294,43 +294,34 @@ window.glideTo = (target) => {
 
 customElements.define('site-footer', class extends HTMLElement {
   connectedCallback() {
+    // The homepage and the Contact page give these details themselves.
+    const reach = onHome() || isCurrent('/contact/') ? '' : `
+          <p class="footer-reach"><span>Jennifer Hong, MD,</span> <a class="email" href="/contact/" data-user="Jennifer.Hong" data-domain="Dartmouth.edu">Jennifer.Hong (at) Dartmouth.edu</a><br><span>Vail Basic Sciences Building,</span> <span>74 College St, Hanover, NH 03755</span></p>`;
     this.innerHTML = `
       <footer class="site-footer">
+        <picture class="footer-image">
+          <source media="(max-width: 860px)" srcset="/assets/img/nerve-end-narrow.webp">
+          <img src="/assets/img/nerve-end.webp" alt="" width="2440" height="1080" loading="lazy" decoding="async">
+        </picture>
         <div class="footer-inner">
-          <div class="footer-main">
-
-            <div class="footer-brand">
-              <p class="footer-name"><a href="/">Hong Lab</a></p>
-              <p class="footer-tagline">neurosurgical systems biology</p>
-            </div>
-
-            <nav class="footer-col" aria-label="Footer navigation">
-              <h2>Explore</h2>
-              <ul>${footerItems()}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
-            </nav>
-
-            <div class="footer-col footer-contact">
-              <h2>Contact</h2>
-              <p class="footer-pi">Jennifer Hong, MD</p>
-              <p class="footer-role">Principal Investigator</p>
-              <a class="email" href="/contact/" data-user="Jennifer.Hong" data-domain="Dartmouth.edu">Jennifer.Hong (at) Dartmouth.edu</a>
-              <p class="footer-address">Vail Basic Sciences Building<br>74 College St<br>Hanover, NH 03755</p>
-            </div>
-
+          <p class="footer-name"><a href="/">Hong Lab</a></p>
+          <p class="footer-tagline">neurosurgical systems biology</p>
+          <nav class="footer-nav" aria-label="Footer navigation">
+            <ul>${footerItems()}<li><a href="https://github.com/hong-lab-dartmouth" target="_blank" rel="noopener">GitHub</a></li></ul>
+          </nav>${reach}
+          <div class="footer-logos" role="group" aria-label="Affiliations">
+            <a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/geisel-sm.webp" alt="" width="645" height="220" loading="lazy"></a>
+            <a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener" aria-label="Center for Quantitative Biology"><img src="/assets/logos/cqb.webp" alt="" width="493" height="298" loading="lazy"></a>
+            <a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener" aria-label="Integrative Neuroscience at Dartmouth"><img src="/assets/logos/ind-sm.webp" alt="" width="194" height="220" loading="lazy"></a>
+            <a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener" aria-label="Dartmouth Health"><img src="/assets/logos/dartmouth-health.webp" alt="" width="450" height="127" loading="lazy"></a>
           </div>
-
-          <div class="footer-base">
-            <div class="footer-logos" role="group" aria-label="Affiliations">
-              <a href="https://geiselmed.dartmouth.edu/" target="_blank" rel="noopener" aria-label="Dartmouth Geisel School of Medicine"><img src="/assets/logos/geisel-sm.webp" alt="" width="645" height="220" loading="lazy"></a>
-              <a href="https://sites.dartmouth.edu/cqb/" target="_blank" rel="noopener" aria-label="Center for Quantitative Biology"><img src="/assets/logos/cqb.webp" alt="" width="493" height="298" loading="lazy"></a>
-              <a href="https://sites.dartmouth.edu/ind/" target="_blank" rel="noopener" aria-label="Integrative Neuroscience at Dartmouth"><img src="/assets/logos/ind-sm.webp" alt="" width="194" height="220" loading="lazy"></a>
-              <a href="https://www.dartmouth-health.org/" target="_blank" rel="noopener" aria-label="Dartmouth Health"><img src="/assets/logos/dartmouth-health.webp" alt="" width="450" height="127" loading="lazy"></a>
-            </div>
-            <p class="footer-copy">&copy; ${YEAR} Hong Lab, Geisel School of Medicine at Dartmouth</p>
+          <div class="footer-small">
+            <p>&copy; ${YEAR} Hong Lab, Geisel School of Medicine at Dartmouth</p>
+            <p>Mouse sciatic nerve, imaged by Brizha Knowles</p>
           </div>
         </div>
       </footer>`;
-    this.querySelectorAll('.footer-col a[href*="#"]').forEach((a) =>
+    this.querySelectorAll('.footer-nav a[href*="#"]').forEach((a) =>
       a.addEventListener('click', (e) => glideIfHere(a, e)));
   }
 });
