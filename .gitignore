@@ -8,3 +8,6 @@ assets/LabLogo/
 
 # dev/handoff notes (not part of the site)
 Summaries/
+
+# screenshots from scripts/browser_check.mjs (for looking at, not for keeping)
+.screenshots/
