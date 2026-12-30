@@ -15,11 +15,7 @@ Most updates do not require touching HTML. The content files are:
 ### Add a lab member
 
 1. Drop a headshot into `assets/img/people/`, named `First Last.jpg`. Keep it roughly portrait, about 800px tall and under ~120 KB, with the face large and clear (a head-and-shoulders photo works best). The bio pop-up shows this whole photo.
-2. Add two cropped copies, both always `.jpg`:
-   - `assets/img/people/sm/First Last.jpg`: 400×500px (4:5), cropped head-and-shoulders with the face in the middle, a little above centre. This is the round portrait on the People page.
-   - `assets/img/people/xs/First Last.jpg`: 96×96px, a square around the face. This is the small round face on the homepage.
-
-   If the `sm` copy is missing the page falls back to the full photo (cropped toward the top); if the `xs` copy is missing that face is simply left out of the homepage row.
+2. Add a cropped copy, `assets/img/people/sm/First Last.jpg`: 400×500px (4:5), always `.jpg`, head-and-shoulders with the face in the middle, a little above centre. This is the round portrait on the People page (and, for Dr. Hong, on the homepage). If it is missing the page falls back to the full photo, cropped toward the top.
 3. Add an entry to the right section's `people` array in `data/people.json`:
 
    ```json
@@ -103,6 +99,10 @@ To change an area's text, edit its paragraph in `index.html`. To add an area, co
 
 Until December 2026 each area had a page of its own (`/research/novel-therapies/`) and `/research/` listed them. Those addresses are kept as small forwarding pages under `research/`, so that old links and search results still arrive at the right section; a new area does not need one.
 
+### Dr. Hong's details on the homepage
+
+Her titles, the link to her Dartmouth Health (DHMC) profile and the lab's address are written in [`index.html`](index.html) (`.home-pi`). The titles are as listed on her [Geisel faculty page](https://geiselmed.dartmouth.edu/faculty/facultydb/view.php/?uid=7031); change them here when they change there.
+
 ### Email addresses
 
 Do not write an address as a `mailto:` link or as `name@domain` in a page: address harvesters collect those. Write it as `<a class="email" href="/contact/" data-user="First.Last" data-domain="Dartmouth.edu">First.Last (at) Dartmouth.edu</a>`. The page shows the "(at)" form, and choosing it opens a message to the real address.
@@ -115,7 +115,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 
 ```
 .
-├── index.html          # Home (hero, who we are, first pages, research areas, everyone's faces)
+├── index.html          # Home (hero, who we are, first pages, research areas, Dr. Hong)
 ├── 404.html            # Shown for any address that does not exist
 ├── research/           # Old addresses of the research areas; each forwards to its section of Home
 ├── people/             # /people/
@@ -126,7 +126,7 @@ These are shared across every page as web components in [`js/components.js`](js/
 ├── css/style.css       # All styles
 ├── js/
 │   ├── components.js   # Shared <site-header> / <site-footer> + nav
-│   ├── home.js         # Homepage: hero scroll effect, slideshow, moving first pages, papers by area, faces
+│   ├── home.js         # Homepage: hero scroll effect, slideshow, moving first pages, papers by area
 │   ├── people.js       # Renders the team grid + bio modal
 │   ├── publications.js # Renders the bibliography
 │   ├── software.js     # Renders the software page

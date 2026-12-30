@@ -25,7 +25,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
    "image" in data/publications.json, and the lists every one with an "area". */
 const EXPECT = {
   '/': [
-    ['#home-faces img', 10],                          // js/home.js
     ['.area-band', 5],                                // the research areas, in the page itself
   ],
   '/people/': [['.person-card, .pi-card', 15]],       // js/people.js
@@ -377,11 +376,14 @@ function inspectPage(expectations, view) {
     // photo viewer set text over a picture, where the ancestors' colours are
     // not what is behind it.
     if (el.closest('.hero, .lightbox, .site-header.is-over-hero')) continue;
+    // Caught mid-fade (the slideshow's caption between two photos).
+    if (el.getAnimations().some((a) => a.playState === 'running')) continue;
     const text = parse(style.color);
     const behind = backgroundBehind(el);
     if (!text || !behind) continue;
     let alpha = text.a;
     for (let n = el; n; n = n.parentElement) alpha *= parseFloat(getComputedStyle(n).opacity);
+    if (alpha < 0.02) continue;                                       // not showing at all
     const shownColour = over({ ...text, a: alpha }, behind);
     const [hi, lo] = [luminance(shownColour), luminance(behind)].sort((a, b) => b - a);
     const ratio = (hi + 0.05) / (lo + 0.05);

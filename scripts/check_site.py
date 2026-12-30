@@ -547,10 +547,9 @@ def check_people(site, report):
             continue
         folder, filename = posixpath.split(found[0])
         stem = posixpath.splitext(filename)[0]
-        for size in ("sm", "xs"):
-            copy = posixpath.join(folder, size, stem + ".jpg")
-            if copy not in site.files:
-                report.warn(path, line, f"no {size} copy of the portrait ({copy})")
+        copy = posixpath.join(folder, "sm", stem + ".jpg")
+        if copy not in site.files:
+            report.warn(path, line, f"no cropped copy of the portrait ({copy})")
 
 
 def research_areas(site):

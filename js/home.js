@@ -1,33 +1,4 @@
 /* =========================
-   The lab's faces
-   Small portraits from data/people.json above "The team", at the foot of
-   the page: the PI, then everyone in the order of the People page.
-========================= */
-
-document.addEventListener('DOMContentLoaded', async () => {
-    const row = document.getElementById('home-faces');
-    if (!row) return;
-    try {
-        const res = await fetch('/data/people.json');
-        if (!res.ok) return;
-        const data = await res.json();
-        const order = ['PhD Students', 'Medical Students', 'Undergraduate Students'];
-        const sections = (data.sections || []).filter((s) => !/alumni/i.test(s.title))
-            .sort((a, b) => (order.indexOf(a.title) + 1 || 99) - (order.indexOf(b.title) + 1 || 99));
-        const people = [data.labDirector, ...sections.flatMap((s) => s.people || [])]
-            .filter((p) => p && p.image && !/placeholder/.test(p.image));
-        people.forEach((p) => {
-            const img = new Image(80, 80);
-            img.alt = '';
-            img.decoding = 'async';
-            img.src = p.image.replace(/^\.\.\//, '/').replace(/\/people\/([^/]+)\.\w+$/, '/people/xs/$1.jpg');
-            img.addEventListener('error', () => img.remove());
-            row.appendChild(img);
-        });
-    } catch (e) { /* the links beside the row still work */ }
-});
-
-/* =========================
    Hero scroll transition
    Over the first screen of scrolling, the full-bleed nerve image eases
    into a slightly inset panel with rounded corners (insets keep its
